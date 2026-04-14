@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Оценка здоровья на основе доказательной медицины</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #22c55e; --green-bg: #dcfce7; --green-text: #166534;
+  --yellow: #eab308; --yellow-bg: #fefce8; --yellow-text: #854d0e;
+  --orange: #f97316; --orange-bg: #fff7ed; --orange-text: #9a3412;
+  --red: #ef4444; --red-bg: #fef2f2; --red-text: #991b1b;
+  --blue: #3b82f6; --blue-bg: #eff6ff; --blue-text: #1e40af;
+  --bg: #f1f5f9; --card: #ffffff; --text: #0f172a;
+  --text-secondary: #475569; --text-muted: #94a3b8;
+  --border: #e2e8f0; --radius: 12px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+.header { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: #fff; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.header h1 { font-size: 20px; font-weight: 700; }
+.header-actions { display: flex; gap: 8px; }
+.header-actions button { background: rgba(255,255,255,.15); border: none; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; font-family: inherit; }
+.header-actions button:hover { background: rgba(255,255,255,.25); }
+.progress-bar { background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 24px; overflow-x: auto; position: sticky; top: 56px; z-index: 99; }
+.progress-dots { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: max-content; margin: 0 auto; }
+.progress-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; cursor: pointer; border: 2px solid transparent; flex-shrink: 0; }
+.progress-dot.answered { background: var(--green); color: #fff; }
+.progress-dot.current { background: var(--blue); color: #fff; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,130,246,.3); }
+.progress-dot.empty { background: var(--red); color: #fff; }
+.progress-connector { width: 12px; height: 2px; background: var(--border); flex-shrink: 0; }
+.progress-connector.answered { background: var(--green); }
+.main { max-width: 800px; margin: 0 auto; padding: 24px 16px 100px; }
+.step { display: none; }
+.step.active { display: block; }
+.step-header { margin-bottom: 24px; }
+.step-header h2 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+.step-header p { color: var(--text-secondary); font-size: 14px; }
+.card { background: var(--card); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); border: 1px solid var(--border); }
+.card-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 14px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
+.form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; font-family: inherit; color: var(--text); background: #fff; }
+.form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,130,246,.15); }
+.form-group textarea { resize: vertical; min-height: 80px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.checkbox-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; cursor: pointer; user-select: none; }
+.checkbox-item:last-child { border-bottom: none; }
+.checkbox-item input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; min-width: 20px; margin: 0; border: 2px solid var(--border); border-radius: 4px; flex-shrink: 0; cursor: pointer; position: relative; background: #fff; }
+.checkbox-item input[type="checkbox"]:checked { background: var(--blue); border-color: var(--blue); }
+.checkbox-item input[type="checkbox"]:checked::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.checkbox-item input[type="checkbox"]:hover { border-color: var(--blue); }
+.checkbox-item input[type="checkbox"]:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.checkbox-item span { font-size: 14px; line-height: 1.5; }
+.radio-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.radio-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.radio-item:hover { border-color: var(--blue); background: #f8fafc; }
+.radio-item input[type="radio"] { margin-top: 2px; accent-color: var(--blue); cursor: pointer; }
+.radio-item.selected { border-color: var(--blue); background: #eff6ff; }
+.score-display { background: var(--card); border-radius: var(--radius); padding: 16px 20px; margin-top: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); border: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.score-value { font-size: 28px; font-weight: 700; }
+.score-label { font-size: 14px; color: var(--text-secondary); }
+.score-status { padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+.score-status.green { background: var(--green-bg); color: var(--green-text); }
+.score-status.yellow { background: var(--yellow-bg); color: var(--yellow-text); }
+.score-status.orange { background: var(--orange-bg); color: var(--orange-text); }
+.score-status.red { background: var(--red-bg); color: var(--red-text); }
+.nav-buttons { display: flex; justify-content: space-between; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border); }
+.nav-btn { padding: 12px 28px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.nav-btn.prev { background: var(--bg); color: var(--text-secondary); }
+.nav-btn.prev:hover { background: #e2e8f0; }
+.nav-btn.next { background: var(--blue); color: #fff; }
+.nav-btn.next:hover { background: var(--blue); filter: brightness(0.9); }
+.nav-btn:disabled { opacity: .5; cursor: not-allowed; }
+.lab-ref { background: #f8fafc; border-radius: 8px; padding: 14px; border-left: 3px solid var(--blue); margin-top: 12px; }
+.lab-ref h4 { font-size: 14px; font-weight: 600; color: var(--blue-text); margin-bottom: 8px; }
+.lab-ref table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.lab-ref th, .lab-ref td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+.lab-ref th { background: #f1f5f9; font-weight: 600; }
+.bmi-indicator { display: flex; height: 24px; border-radius: 12px; overflow: hidden; margin: 12px 0; }
+.bmi-indicator div { display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: #fff; }
+.bmi-marker { position: relative; height: 4px; background: var(--border); border-radius: 2px; margin: 4px 0; }
+.bmi-marker::after { content: ''; position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--text); top: -4px; }
+@media (max-width: 640px) {
+  .header { padding: 12px 16px; }
+  .header h1 { font-size: 16px; }
+  .header-actions button { padding: 6px 10px; font-size: 12px; }
+  .main { padding: 16px 12px 100px; }
+  .step-header h2 { font-size: 20px; }
+  .form-row, .form-row-3 { grid-template-columns: 1fr; }
+  .progress-dot { width: 28px; height: 28px; font-size: 10px; }
+  .score-display { flex-direction: column; gap: 8px; text-align: center; }
+  .lab-ref table { font-size: 12px; }
+  .lab-ref th, .lab-ref td { padding: 4px 6px; }
+}
+.red-flag-card { border-left: 4px solid var(--red); background: #fef2f2; }
+.red-flag-card .card-title { color: var(--red-text); }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+.modal-content { background: #fff; border-radius: 16px; padding: 32px; max-width: 520px; width: 90%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.modal-content h3 { color: var(--red); font-size: 20px; margin-bottom: 12px; }
+.modal-content p { font-size: 15px; line-height: 1.6; margin-bottom: 12px; }
+.modal-close { background: var(--red); color: #fff; border: none; padding: 12px 28px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 16px; }
+.emergency-block { background: #fef2f2; border: 2px solid var(--red); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+.emergency-block h3 { color: var(--red-text); font-size: 18px; margin-bottom: 8px; }
+.emergency-block .phone { font-size: 20px; font-weight: 700; color: var(--red); }
+.sup-form { background: #f8fafc; border-radius: 8px; padding: 12px; margin-top: 8px; border: 1px solid var(--border); }
+.sup-form .form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.sup-form select, .sup-form input { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: inherit; }
+.mega-dose-warn { background: #fff7ed; border: 1px solid var(--orange); border-radius: 8px; padding: 10px; margin-top: 8px; font-size: 13px; color: var(--orange-text); }
+.cross-check-warn { background: #eff6ff; border: 1px solid var(--blue); border-radius: 8px; padding: 12px; margin-bottom: 8px; font-size: 14px; }
+.cross-check-warn strong { color: var(--blue-text); }
+.category-header { font-size: 15px; font-weight: 600; color: var(--text); margin: 20px 0 8px; padding: 8px 0; border-bottom: 2px solid var(--blue); }
+.category-header:first-child { margin-top: 0; }
+.repro-card { background: #fdf2f8; border: 1px solid #f9a8d4; }
+@media print {
+  .header, .progress-bar, .nav-buttons, .header-actions { display: none !important; }
+  .step { display: block !important; page-break-inside: avoid; }
+  .main { max-width: 100%; padding: 0; }
+  .card { box-shadow: none; border: 1px solid #ccc; }
+  .modal-overlay { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Оценка здоровья на основе доказательной медицины</h1>
+  <div class="header-actions">
+    <button onclick="exportJSON()">Экспорт JSON</button>
+    <button onclick="window.print()">Печать</button>
+    <button onclick="resetAll()">Начать заново</button>
+  </div>
+</div>
+<div class="progress-bar">
+  <div class="progress-dots" id="progressDots"></div>
+</div>
+<div class="main" id="mainContent"></div>
+<script>
+const STEPS = [
+  { id: 'general', title: 'Общие данные', desc: 'Антропометрия и личные данные' },
+  { id: 'nutritional', title: 'Нутритивный скрининг', desc: 'NRS-2002 + MUST' },
+  { id: 'diet', title: 'Пищевые привычки', desc: 'По рекомендациям ВОЗ' },
+  { id: 'nutri', title: 'Нутрициологический статус', desc: 'Рацион, ЖКТ, БАДы, режим' },
+  { id: 'sleep', title: 'Качество сна', desc: 'PSQI — индекс качества сна' },
+  { id: 'activity', title: 'Физическая активность', desc: 'IPAQ — короткая форма' },
+  { id: 'risk', title: 'Факторы риска', desc: 'Курение, алкоголь, артериальное давление' },
+  { id: 'mental', title: 'Психическое здоровье', desc: 'PHQ-9 + GAD-7' },
+  { id: 'labreferral', title: 'Направление на анализы', desc: 'Симптомы → лабораторные тесты' },
+  { id: 'results', title: 'Результаты', desc: 'Dashboard с рекомендациями' }
+];
+let currentStep = 0;
+let formData = {};
+
+// Red flags — urgent symptoms requiring immediate medical attention
+const RED_FLAGS = [
+  {id:'rf_blood', text:'Кровь в кале или чёрный дегтеобразный стул'},
+  {id:'rf_weight', text:'Непреднамеренная потеря веса более 10% за последний месяц'},
+  {id:'rf_nightpain', text:'Ночная боль, пробуждающая от сна'},
+  {id:'rf_dysphagia', text:'Трудности при глотании, ощущение застревания пищи'},
+  {id:'rf_vomit', text:'Непроходящая рвота (более 24 часов)'}
+];
+
+// Lab symptoms — weighted, categorized, duplicates removed (hidden triggers handle: age, BMI, menstruation, family history, diet type, alcohol, sleep, mental health, bowel)
+const LAB_SYMPTOMS = [
+  // Энергия и нервная система
+  {id:0, text:'Усталость, повышенная утомляемость', panels:['iron','thyroid','mg','vitd','vitb12'], weight:1, cat:'energy'},
+  {id:12, text:'Когнитивные нарушения (память, внимание)', panels:['vitb12','thyroid'], weight:2, cat:'energy'},
+  {id:16, text:'Головокружение', panels:['iron'], weight:1, cat:'energy'},
+  {id:13, text:'Синдром беспокойных ног', panels:['iron'], weight:2, cat:'energy'},
+  {id:11, text:'Онемение, покалывание в конечностях', panels:['vitb12'], weight:2, cat:'energy'},
+  {id:58, text:'Нарушение равновесия, шаткость походки', panels:['vitb12'], weight:2, cat:'energy'},
+  {id:88, text:'«Туман в голове», снижение концентрации', panels:['selenium'], weight:1, cat:'energy'},
+  {id:91, text:'Замедление мышления, забывчивость', panels:['iodine'], weight:1, cat:'energy'},
+  // Внешний вид
+  {id:1, text:'Бледность кожи и слизистых', panels:['iron'], weight:2, cat:'appearance'},
+  {id:2, text:'Выпадение волос', panels:['iron','thyroid'], weight:2, cat:'appearance'},
+  {id:3, text:'Ломкость ногтей', panels:['iron'], weight:2, cat:'appearance'},
+  {id:23, text:'Сухость кожи', panels:['thyroid'], weight:1, cat:'appearance'},
+  {id:20, text:'Повышенная потливость', panels:['thyroid'], weight:1, cat:'appearance'},
+  {id:28, text:'Гиперпигментация кожи', panels:['adrenal'], weight:2, cat:'appearance'},
+  {id:68, text:'Отёчность лица', panels:['adrenal'], weight:2, cat:'appearance'},
+  {id:81, text:'Белые пятна на ногтях (лейконихия)', panels:['zinc'], weight:2, cat:'appearance'},
+  {id:84, text:'Акне, высыпания на коже', panels:['zinc'], weight:1, cat:'appearance'},
+  {id:90, text:'Утолщение кожи, огрубение', panels:['iodine'], weight:2, cat:'appearance'},
+  {id:97, text:'Потеря пигментации кожи', panels:['copper'], weight:2, cat:'appearance'},
+  {id:95, text:'Ранняя седина (до 30 лет)', panels:['copper'], weight:2, cat:'appearance'},
+  // Мышцы и кости
+  {id:4, text:'Мышечные судороги, спазмы, подёргивания', panels:['mg','potassium'], weight:2, cat:'muscle'},
+  {id:6, text:'Аритмии, тахикардия', panels:['mg','iron','thyroid'], weight:2, cat:'muscle'},
+  {id:8, text:'Боли в костях', panels:['vitd'], weight:3, cat:'muscle'},
+  {id:9, text:'Мышечная слабость, быстрая утомляемость', panels:['vitd','mg','selenium'], weight:2, cat:'muscle'},
+  {id:10, text:'Частые переломы', panels:['vitd'], weight:3, cat:'muscle'},
+  // Специфические ощущения
+  {id:44, text:'Тяга ко льду, мелу, глине (пика)', panels:['iron'], weight:3, cat:'specific'},
+  {id:45, text:'Заеды в уголках рта', panels:['iron'], weight:3, cat:'specific'},
+  {id:46, text:'Болезненный, воспалённый язык', panels:['iron','vitb12'], weight:2, cat:'specific'},
+  {id:27, text:'Тяга к солёному', panels:['adrenal'], weight:3, cat:'specific'},
+  {id:80, text:'Снижение вкусовой чувствительности', panels:['zinc'], weight:2, cat:'specific'},
+  {id:100, text:'Язвочки во рту (афтозный стоматит)', panels:['b9'], weight:2, cat:'specific'},
+  // Женское здоровье
+  {id:40, text:'Нарушения менструального цикла', panels:['thyroid'], weight:2, cat:'female', gender:'female'},
+  {id:71, text:'Гестационный диабет в анамнезе', panels:['metabolic'], weight:2, cat:'female', gender:'female'},
+  {id:72, text:'СПКЯ (синдром поликистозных яичников)', panels:['metabolic'], weight:2, cat:'female', gender:'female'},
+  // Щитовидная железа
+  {id:17, text:'Набор веса без видимых причин', panels:['thyroid'], weight:1, cat:'thyroid'},
+  {id:19, text:'Зябкость, мёрзнут руки и ноги', panels:['thyroid'], weight:2, cat:'thyroid'},
+  {id:41, text:'Снижение либидо', panels:['thyroid'], weight:1, cat:'thyroid'},
+  {id:42, text:'Акне, гирсутизм (избыточный рост волос)', panels:['thyroid'], weight:1, cat:'thyroid'},
+  {id:49, text:'Утолщение/дискомфорт в области шеи, увеличение объёма', panels:['thyroid','iodine'], weight:3, cat:'thyroid'},
+  {id:50, text:'Охриплость, изменение голоса', panels:['thyroid'], weight:2, cat:'thyroid'},
+  // Надпочечники
+  {id:26, text:'Гипотония, обмороки', panels:['adrenal'], weight:3, cat:'adrenal'},
+  {id:65, text:'Быстрый набор веса, особенно в области живота/лица', panels:['adrenal'], weight:3, cat:'adrenal'},
+  {id:66, text:'Фиолетовые растяжки (стрии) на животе или бёдрах', panels:['adrenal'], weight:3, cat:'adrenal'},
+  // Прочее
+  {id:7, text:'Мигрени, частые головные боли', panels:['mg'], weight:1, cat:'other'},
+  {id:33, text:'Ограниченное пребывание на солнце', panels:['vitd'], weight:1, cat:'other'},
+  {id:39, text:'Хронический стресс', panels:['mg'], weight:1, cat:'other'},
+  {id:43, text:'Отёки', panels:['metabolic','thyroid'], weight:1, cat:'other'},
+  {id:47, text:'Частое донорство крови', panels:['iron'], weight:2, cat:'other'},
+  {id:54, text:'Частые инфекции (ОРВИ, бронхиты, герпес)', panels:['vitd','zinc','selenium'], weight:1, cat:'other'},
+  {id:55, text:'Медленное заживление ран, порезов', panels:['vitd','zinc'], weight:2, cat:'other'},
+  {id:60, text:'Операции на желудке или кишечнике', panels:['vitb12'], weight:2, cat:'other'},
+  {id:61, text:'Болезнь Крона или целиакия', panels:['vitb12','mg'], weight:3, cat:'other'},
+  {id:70, text:'Тёмные бархатистые пятна на коже шеи/подмышек (чёрный акантоз)', panels:['metabolic'], weight:3, cat:'other'},
+  {id:92, text:'Кровоточивость дёсен при чистке зубов', panels:['k2'], weight:2, cat:'other'},
+  {id:94, text:'Длительное кровотечение при порезах', panels:['k2'], weight:3, cat:'other'},
+  {id:96, text:'Анемия, не поддающаяся лечению препаратами железа', panels:['copper'], weight:3, cat:'other'}
+];
+function init() { loadFromStorage(); renderProgressDots(); renderStep(currentStep); validateAllSupDoses(); }
+function loadFromStorage() {
+  try { const s = localStorage.getItem('ebha'); if (s) { const d = JSON.parse(s); formData = d.formData || {}; currentStep = d.currentStep || 0; } } catch(e) {}
+}
+function saveToStorage() {
+  try { localStorage.setItem('ebha', JSON.stringify({ formData, currentStep })); } catch(e) {}
+}
+function isStepAnswered(i) {
+  const step = STEPS[i];
+  const prefixes = { general:'gen_', nutritional:'nrs_', diet:'diet_', nutri:'nutri_', sleep:'psqi_', activity:'ipa_', risk:'risk_', mental:'phq_', labreferral:'lab_' };
+  const p = prefixes[step.id]; if (!p) return false;
+  for (const k in formData) {
+    if (k.startsWith(p)) {
+      const v = formData[k];
+      if (v === true) return true;
+      if (typeof v === 'string' && v.trim() !== '') return true;
+      if (typeof v === 'number' && v > 0) return true;
+    }
+  }
+  return false;
+}
+function renderProgressDots() {
+  const c = document.getElementById('progressDots'); c.innerHTML = '';
+  STEPS.forEach((s, i) => {
+    if (i > 0) { const cn = document.createElement('div'); cn.className = 'progress-connector' + (isStepAnswered(i) ? ' answered' : ''); c.appendChild(cn); }
+    const d = document.createElement('div');
+    d.className = 'progress-dot ' + (i === currentStep ? 'current' : isStepAnswered(i) ? 'answered' : 'empty');
+    d.textContent = i + 1; d.title = s.title; d.onclick = () => goToStep(i);
+    c.appendChild(d);
+  });
+}
+function goToStep(i) { collectCurrentStepData(); currentStep = i; renderProgressDots(); renderStep(i); saveToStorage(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function showInlineError(msg) {
+  let el = document.getElementById('inline_error');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'inline_error';
+    el.setAttribute('role', 'alert');
+    el.style.cssText = 'background:#fef2f2;border:2px solid #ef4444;border-radius:12px;padding:16px;margin-bottom:16px;text-align:center;';
+    const main = document.getElementById('mainContent');
+    main.prepend(el);
+  }
+  el.innerHTML = `<p style="color:#991b1b;font-weight:600;margin-bottom:8px">⚠️ ${msg}</p><button onclick="this.parentElement.remove()" style="background:#ef4444;color:#fff;border:none;padding:6px 16px;border-radius:6px;cursor:pointer;font-size:13px">Понятно</button>`;
+  el.scrollIntoView({ behavior: 'smooth' });
+}
+function nextStep() {
+  collectCurrentStepData();
+  // Clear previous errors
+  document.getElementById('inline_error')?.remove();
+  if (currentStep === 0) {
+    const h = parseFloat(document.getElementById('gen_height')?.value)||0;
+    const w = parseFloat(document.getElementById('gen_weight')?.value)||0;
+    if (h > 0 && (h < 50 || h > 280)) { showInlineError('Проверьте рост: допустимый диапазон 50–280 см'); return; }
+    if (w > 0 && (w < 15 || w > 400)) { showInlineError('Проверьте вес: допустимый диапазон 15–400 кг'); return; }
+    if (h > 0 && w > 0) {
+      const bmi = w/((h/100)*(h/100));
+      if (bmi < 10 || bmi > 80) { showInlineError('ИМТ выходит за допустимые пределы (10–80). Проверьте рост и вес.'); return; }
+    }
+  }
+  // IPAQ validation — days 0-7
+  if (currentStep === 5) {
+    const vd = parseInt(document.getElementById('ipa_vd')?.value)||0;
+    const md = parseInt(document.getElementById('ipa_md')?.value)||0;
+    const wd = parseInt(document.getElementById('ipa_wd')?.value)||0;
+    if (vd > 7 || md > 7 || wd > 7) { showInlineError('Дней активности не может быть больше 7'); return; }
+  }
+  if (currentStep < STEPS.length - 1) { currentStep++; renderProgressDots(); renderStep(currentStep); saveToStorage(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+}
+function prevStep() { collectCurrentStepData(); if (currentStep > 0) { currentStep--; renderProgressDots(); renderStep(currentStep); saveToStorage(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+function collectCurrentStepData() {
+  const m = document.getElementById('mainContent');
+  m.querySelectorAll('input, textarea, select').forEach(inp => {
+    if (inp.id) {
+      if (inp.type === 'checkbox') formData[inp.id] = inp.checked;
+      else if (inp.type === 'radio') { if (inp.checked) formData[inp.id] = inp.value; }
+      else formData[inp.id] = inp.value;
+    }
+  });
+}
+function renderStep(i) {
+  const m = document.getElementById('mainContent'); const s = STEPS[i];
+  let h = `<div class="step active"><div class="step-header"><h2>${i+1}. ${s.title}</h2><p>${s.desc}</p></div>`;
+  if (i === 0) h += renderGeneral();
+  else if (i === 1) h += renderNutritional();
+  else if (i === 2) h += renderDiet();
+  else if (i === 3) h += renderNutri();
+  else if (i === 4) h += renderSleep();
+  else if (i === 5) h += renderActivity();
+  else if (i === 6) h += renderRisk();
+  else if (i === 7) { h += renderMental(); setTimeout(checkPHQ9Suicide, 50); }
+  else if (i === 8) h += renderLabReferral();
+  else if (i === 9) h += renderResults();
+  h += `<div class="nav-buttons"><button class="nav-btn prev" onclick="prevStep()" ${i===0?'disabled':''}>← Назад</button><button class="nav-btn next" onclick="nextStep()">${i===STEPS.length-1?'Результаты':'Далее →'}</button></div></div>`;
+  m.innerHTML = h; restoreStepData();
+  if (i === 0) { calcBMI(); calcWaist(); toggleFemaleSections(); }
+  if (i === 3) { checkRedFlags(); }
+  if (i === 3) { setTimeout(toggleSupEffect, 50); }
+  if (i === 4) { setTimeout(toggleSnore, 50); }
+  if (i === 6) { toggleSmoke(); toggleAlcohol(); calcBP(); }
+  if (i === 9) renderResultsDashboard();
+}
+function restoreStepData() {
+  const m = document.getElementById('mainContent');
+  m.querySelectorAll('input, textarea, select').forEach(inp => {
+    if (inp.id && formData.hasOwnProperty(inp.id)) {
+      if (inp.type === 'checkbox') inp.checked = formData[inp.id];
+      else if (inp.type === 'radio') inp.checked = (formData[inp.id] === inp.value);
+      else inp.value = formData[inp.id] || '';
+    }
+  });
+}
+
+// ===== STEP 0: GENERAL =====
+function renderGeneral() {
+  let h = `<div class="card"><div class="card-title">Личные данные</div>
+    <div class="form-group"><label>ФИО</label><input type="text" id="gen_fio"></div>
+    <div class="form-row"><div class="form-group"><label>Дата рождения</label><input type="date" id="gen_birth"></div>
+    <div class="form-group"><label>Дата заполнения</label><input type="date" id="gen_date"></div></div>
+    <div class="form-group"><label>Пол</label><select id="gen_gender" onchange="toggleFemaleSections();clearReproIfMale()"><option value="">Выберите</option><option value="male">Мужской</option><option value="female">Женский</option></select></div></div>`;
+  h += `<div id="reproductive_section" style="display:none"><div class="card repro-card"><div class="card-title">Репродуктивный статус</div>
+    <div class="form-group"><label>Текущий статус (беременность / кормление / планирование)</label><select id="gen_repro" onchange="calcBMI();toggleReproSections();calcWaist()">
+      <option value="none">Не беременна</option>
+      <option value="pregnant1">Беременность (1 триместр)</option>
+      <option value="pregnant2">Беременность (2 триместр)</option>
+      <option value="pregnant3">Беременность (3 триместр)</option>
+      <option value="breastfeeding">Кормлю грудью</option>
+      <option value="planning">Планирую беременность</option></select></div>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Влияет на нормы анализов, рекомендации по фолатам/железу и безопасность БАДов</p>
+    </div></div>`;
+  h += `<div id="menstrual_section" style="display:none"><div class="card"><div class="card-title">Менструальный статус</div>
+    <div class="form-row"><div class="form-group"><label>Длительность (дней)</label><input type="number" id="gen_mens_days" min="1" max="15" placeholder="дней"></div>
+    <div class="form-group"><label>Обильность менструаций</label><select id="gen_mens_flow"><option value="">—</option><option value="light">Умеренная</option><option value="heavy">Обильная</option><option value="veryheavy">Очень обильная</option></select></div></div>
+    </div></div>`;
+  h += `<div class="card"><div class="card-title">Антропометрия</div>
+    <div class="form-row"><div class="form-group"><label>Рост (см)</label><input type="number" id="gen_height" placeholder="см" min="50" max="280" oninput="calcBMI()"></div>
+    <div class="form-group"><label>Вес (кг)</label><input type="number" id="gen_weight" placeholder="кг" min="15" max="400" oninput="calcBMI()"></div></div>
+    <div id="bmi_result" style="display:none"><div class="score-display"><div><div class="score-value" id="bmi_value">0</div><div class="score-label">ИМТ (кг/м²)</div></div><div class="score-status green" id="bmi_status">—</div></div>
+    <div class="bmi-indicator"><div class="bmi-underweight" style="flex:3.5">&lt;18.5</div><div class="bmi-normal" style="flex:6.4">18.5–24.9</div><div class="bmi-overweight" style="flex:5">25–29.9</div><div class="bmi-obese" style="flex:10">≥30</div></div></div>
+    <div class="form-group"><label>Окружность талии (см)</label><input type="number" id="gen_waist" placeholder="см" min="30" max="250" oninput="calcWaist()"></div>
+    <div id="waist_result" style="display:none"><p style="font-size:14px" id="waist_text"></p></div></div>`;
+  h += `<div class="card"><div class="card-title">Здоровье</div>
+    <div class="form-group"><label>Хронические заболевания</label><textarea id="gen_diseases" placeholder="Перечислите"></textarea></div>
+    <p style="font-size:14px;font-weight:500;color:var(--text-secondary);margin-bottom:8px">Частые эндокринные заболевания</p>
+    <label class="checkbox-item"><input type="checkbox" id="gen_dx_diabetes"><span>Диабет 1/2 типа</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="gen_dx_ait"><span>АИТ (аутоиммунный тиреоидит)</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="gen_dx_spkya"><span>СПКЯ (синдром поликистозных яичников)</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="gen_dx_gdm"><span>Гестационный диабет в анамнезе</span></label>
+    <p style="font-size:14px;font-weight:500;color:var(--text-secondary);margin:16px 0 8px">Лекарства на постоянной основе</p>
+    <label class="checkbox-item"><input type="checkbox" id="gen_med_diuretic"><span>Диуретики (фуросемид, торасемид, гипотиазид, индапамид)</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="gen_med_ipp"><span>ИПП (омепразол, эзомепразол, пантопразол, рабепразол)</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="gen_med_metformin"><span>Метформин</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="gen_med_nsaid"><span>НПВС на постоянной основе</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="gen_med_lithium"><span>Литий или амиодарон</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="gen_med_anticonv"><span>Противосудорожные или глюкокортикоиды</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="gen_med_oc"><span>Оральные контрацептивы</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="gen_med_statin"><span>Статины (аторвастатин, розувастатин, симвастатин)</span></label>
+    <div class="form-group"><label>Другие препараты (комментарий)</label><textarea id="gen_meds" placeholder="Препараты, не вошедшие в список"></textarea></div>
+    <div class="form-group"><label>Аллергии</label><textarea id="gen_allergies" placeholder="Аллергии"></textarea></div></div>`;
+  h += `<div class="card"><div class="card-title">Семейный анамнез</div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Заболевания у близких родственников (родители, братья, сёстры)</p>
+    <label class="checkbox-item"><input type="checkbox" id="gen_fh_cvd"><span>Ранние ССЗ (инфаркт/инсульт: мужчины до 55 лет, женщины до 65 лет)</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="gen_fh_diabetes"><span>Диабет 2 типа</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="gen_fh_cancer"><span>Онкологические заболевания</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="gen_fh_thyroid"><span>Заболевания щитовидной железы</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="gen_fh_htn"><span>Артериальная гипертензия</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="gen_fh_mental"><span>Депрессия, тревожные расстройства</span></label>
+    </div>`;
+  return h;
+}
+function toggleFemaleSections() {
+  const g = document.getElementById('gen_gender')?.value;
+  const repro = document.getElementById('reproductive_section');
+  const mens = document.getElementById('menstrual_section');
+  if (repro) repro.style.display = g === 'female' ? 'block' : 'none';
+  toggleReproSections();
+}
+function toggleReproSections() {
+  const repro = document.getElementById('gen_repro')?.value || 'none';
+  const isPregnant = repro.startsWith('pregnant');
+  const mens = document.getElementById('menstrual_section');
+  if (mens) mens.style.display = isPregnant ? 'none' : 'block';
+  const waistGroup = document.getElementById('gen_waist')?.closest('.form-group');
+  if (waistGroup) waistGroup.style.display = isPregnant ? 'none' : 'block';
+}
+function clearReproIfMale() {
+  const g = document.getElementById('gen_gender')?.value;
+  if (g !== 'female') {
+    const repro = document.getElementById('gen_repro');
+    if (repro) repro.value = 'none';
+    formData.gen_repro = 'none';
+    const mensFlow = document.getElementById('gen_mens_flow');
+    if (mensFlow) mensFlow.value = '';
+    formData.gen_mens_flow = '';
+    const mensDays = document.getElementById('gen_mens_days');
+    if (mensDays) mensDays.value = '';
+    formData.gen_mens_days = '';
+  }
+}
+function calcBMI() {
+  const repro = document.getElementById('gen_repro')?.value;
+  const gender = document.getElementById('gen_gender')?.value;
+  const isPregnant = (gender === 'female') && repro && repro.startsWith('pregnant');
+  const h = parseFloat(document.getElementById('gen_height')?.value)||0;
+  const w = parseFloat(document.getElementById('gen_weight')?.value)||0;
+  const r = document.getElementById('bmi_result');
+  if (isPregnant) {
+    r.style.display = 'block';
+    document.getElementById('bmi_value').textContent = '—';
+    const s = document.getElementById('bmi_status');
+    s.textContent = 'Не рассчитывается при беременности';
+    s.className = 'score-status yellow';
+    return;
+  }
+  if (h > 0 && w > 0) {
+    if (h < 50 || h > 280) {
+      document.getElementById('bmi_value').textContent = '—';
+      const s = document.getElementById('bmi_status');
+      s.textContent = 'Проверьте рост (50–280 см)';
+      s.className = 'score-status red';
+      r.style.display = 'block';
+      return;
+    }
+    if (w < 15 || w > 400) {
+      document.getElementById('bmi_value').textContent = '—';
+      const s = document.getElementById('bmi_status');
+      s.textContent = 'Проверьте вес (15–400 кг)';
+      s.className = 'score-status red';
+      r.style.display = 'block';
+      return;
+    }
+    const bmi = w/((h/100)*(h/100));
+    document.getElementById('bmi_value').textContent = bmi.toFixed(1);
+    const s = document.getElementById('bmi_status');
+    if (bmi<18.5) {s.textContent='Недостаточная';s.className='score-status yellow';}
+    else if (bmi<25) {s.textContent='Норма';s.className='score-status green';}
+    else if (bmi<30) {s.textContent='Избыточная';s.className='score-status orange';}
+    else {s.textContent='Ожирение';s.className='score-status red';}
+    r.style.display='block';
+  } else r.style.display='none';
+}
+function calcWaist() {
+  const repro = document.getElementById('gen_repro')?.value || 'none';
+  const isPregnant = repro.startsWith('pregnant');
+  const r = document.getElementById('waist_result');
+  if (isPregnant) {
+    r.style.display = 'none';
+    return;
+  }
+  const w = parseFloat(document.getElementById('gen_waist')?.value)||0;
+  const g = document.getElementById('gen_gender')?.value;
+  if (w > 0) {
+    let t='';
+    if (g==='male') {
+      if (w<94) t='<span class="score-status green">Норма (&lt;94 см)</span>';
+      else if (w<102) t='<span class="score-status orange">Повышенный риск (94–102 см)</span>';
+      else t='<span class="score-status red">Значительно повышенный риск (≥102 см)</span>';
+    } else if (g==='female') {
+      if (w<80) t='<span class="score-status green">Норма (&lt;80 см)</span>';
+      else if (w<88) t='<span class="score-status orange">Повышенный риск (80–88 см)</span>';
+      else t='<span class="score-status red">Значительно повышенный риск (≥88 см)</span>';
+    } else t='<span class="score-status yellow">Укажите пол</span>';
+    document.getElementById('waist_text').innerHTML=t; r.style.display='block';
+  } else r.style.display='none';
+}
+function calcBP() {
+  const sys = parseInt(document.getElementById('risk_bp_sys')?.value)||0;
+  const dia = parseInt(document.getElementById('risk_bp_dia')?.value)||0;
+  const r = document.getElementById('bp_result');
+  if (sys > 0 && dia > 0) {
+    let cls='green', txt='Оптимальное';
+    if (sys>=180||dia>=110) {cls='red';txt='Гипертонический криз — срочно к врачу';}
+    else if (sys>=140||dia>=90) {cls='red';txt='Повышенное (гипертензия 1–2 ст.)';}
+    else if (sys>=130||dia>=85) {cls='orange';txt='Высокое нормальное';}
+    else if (sys>=120||dia>=80) {cls='green';txt='Нормальное';}
+    document.getElementById('bp_value').textContent = sys+'/'+dia;
+    const s = document.getElementById('bp_status');
+    s.textContent = txt; s.className = 'score-status '+cls;
+    r.style.display='block';
+  } else r.style.display='none';
+}
+function toggleSmoke() {
+  const v = document.getElementById('risk_smoke')?.value;
+  const cur = document.getElementById('smoke_current');
+  const frm = document.getElementById('smoke_former');
+  if (cur) cur.style.display = v === 'current' ? 'block' : 'none';
+  if (frm) frm.style.display = v === 'former' ? 'block' : 'none';
+}
+function toggleAlcohol() {
+  const v = document.getElementById('risk_aud_status')?.value;
+  const det = document.getElementById('alcohol_details');
+  const frm = document.getElementById('alcohol_former');
+  if (det) det.style.display = v === 'current' ? 'block' : 'none';
+  if (frm) frm.style.display = v === 'former' ? 'block' : 'none';
+}
+function toggleSnore() {
+  const v = document.getElementById('psqi_partner')?.value;
+  const el = document.getElementById('snore_detail');
+  if (el) el.style.display = v === 'yes' ? 'block' : 'none';
+}
+function toggleSupEffect() {
+  const sups = ['nutri_sup_d','nutri_sup_mg','nutri_sup_omega','nutri_sup_iron','nutri_sup_b','nutri_sup_zinc','nutri_sup_probiotic','nutri_sup_other'];
+  const any = sups.some(id => document.getElementById(id)?.checked);
+  const el = document.getElementById('sup_effect_row');
+  if (el) el.style.display = any ? 'block' : 'none';
+}
+function toggleSupForm(supId) {
+  const cb = document.getElementById('nutri_sup_'+supId);
+  const form = document.getElementById('supform_'+supId);
+  if (form) form.style.display = cb?.checked ? 'block' : 'none';
+}
+function validateSupDose(supId) {
+  const doseEl = document.getElementById('nutri_sup_'+supId+'_dose');
+  const unitEl = document.getElementById('nutri_sup_'+supId+'_unit');
+  if (!doseEl) return;
+  const dose = parseInt(doseEl.value)||0;
+  const unit = unitEl?.value||'';
+  let ul = null, warnText = '';
+  if (supId === 'd') {
+    const iu = unit === 'mkg' ? dose * 40 : dose;
+    if (iu > 4000) { ul = true; warnText = `⚠️ ${iu} МЕ превышает UL (4 000 МЕ/день)`; }
+  } else if (supId === 'iron') {
+    if (dose > 45) { ul = true; warnText = `⚠️ ${dose} мг превышает UL (45 мг/день)`; }
+  } else if (supId === 'zinc') {
+    if (dose > 40) { ul = true; warnText = `⚠️ ${dose} мг превышает UL (40 мг/день)`; }
+  }
+  // Clear old warning first
+  const oldWarn = document.getElementById('supdose_warn_'+supId);
+  if (oldWarn) oldWarn.remove();
+  if (ul) {
+    const warnEl = document.createElement('div');
+    warnEl.id = 'supdose_warn_'+supId;
+    warnEl.className = 'mega-dose-warn';
+    warnEl.textContent = warnText;
+    doseEl.parentNode.parentNode.appendChild(warnEl);
+  }
+}
+function validateAllSupDoses() {
+  ['d','iron','zinc'].forEach(supId => {
+    const doseEl = document.getElementById('nutri_sup_'+supId+'_dose');
+    if (doseEl && doseEl.value) validateSupDose(supId);
+  });
+}
+function checkRedFlags() {
+  const flags = [];
+  RED_FLAGS.forEach(rf => { if (formData[rf.id] === 'yes') flags.push(rf.text); });
+  if (flags.length > 0) showRedFlagModal(flags);
+}
+function showRedFlagModal(flags) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'redflag_modal';
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+  overlay.innerHTML = `<div class="modal-content">
+    <h3>⚠️ Обнаружены тревожные симптомы</h3>
+    <p>Вы указали один или несколько симптомов, которые могут требовать <b>немедленного обращения к врачу</b>:</p>
+    <ul style="padding-left:20px;line-height:1.8;margin-bottom:16px">${flags.map(f=>'<li>'+f+'</li>').join('')}</ul>
+    <p>Данная анкета носит информационный характер и <b>не заменяет очную консультацию врача</b>. При наличии этих симптомов рекомендуем как можно скорее обратиться к терапевту или гастроэнтерологу.</p>
+    <p style="font-size:13px;color:var(--text-muted)">Если вы чувствуете острую боль, слабость или другое угрожающее состояние — вызовите скорую помощь: <b>103</b> или <b>112</b></p>
+    <button class="modal-close" onclick="document.getElementById('redflag_modal')?.remove()">Понятно, продолжить анкету</button></div>`;
+  document.body.appendChild(overlay);
+}
+
+// ===== STEP 1: NUTRITIONAL SCREENING =====
+function renderNutritional() {
+  const repro = formData.gen_repro||'none';
+  const isPregnant = (formData.gen_gender === 'female') && repro.startsWith('pregnant');
+  const h = parseFloat(formData.gen_height)||0, w = parseFloat(formData.gen_weight)||0;
+  const bmi = (h>0&&w>0)?(w/((h/100)*(h/100))):0;
+  const bmiText = bmi>0?bmi.toFixed(1):'не заполнено (заполните шаг 1)';
+  // NRS-2002 and MUST are not validated for pregnancy — skip or zero out
+  if (isPregnant) {
+    return `<div class="card" style="border-left:3px solid var(--blue);">
+      <div class="card-title">Скрининг питания</div>
+      <p style="font-size:14px;color:var(--text-secondary);">Шкалы NRS-2002 и MUST не валидированы для беременных. Оценка нутритивного риска будет проведена на основании симптомов и анамнеза.</p>
+      <input type="hidden" id="nrs_bmi" value="0"><input type="hidden" id="nrs_weight" value="0"><input type="hidden" id="nrs_intake" value="0"><input type="hidden" id="nrs_disease" value="0"><input type="hidden" id="nrs_age" value="0">
+      <input type="hidden" id="must_bmi" value="0"><input type="hidden" id="must_weight" value="0"><input type="hidden" id="must_acute" value="0">
+    </div>`;
+  }
+  let h_html = `<div class="card"><div class="card-title">NRS-2002 — Скрининг нутритивного риска</div>
+    <div class="form-group"><label>ИМТ (автоматически с шага 1)</label>
+    <div style="padding:10px 14px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;font-size:14px;font-weight:600;">${bmiText}</div>
+    <input type="hidden" id="nrs_bmi" value="${bmi<20?'1':'0'}"></div>
+    <div class="form-group"><label>Потеря веса за 3 мес</label><select id="nrs_weight"><option value="0">Нет</option><option value="1">Более 5%</option><option value="2">Более 5% за 2 мес</option><option value="3">Более 5% за 1 мес</option></select></div>
+    <div class="form-group"><label>Снижение приёма пищи</label><select id="nrs_intake"><option value="0">Питаюсь как обычно</option><option value="1">Снижено примерно на 25%</option><option value="2">Снижено примерно на 50%</option><option value="3">Практически не ем</option></select></div>
+    <div class="form-group"><label>Тяжесть заболевания</label><select id="nrs_disease"><option value="0">Нормальное состояние</option><option value="1">Хронические пациенты</option><option value="2">Операция/инсульт</option><option value="3">ОИТ/трансплантация</option></select></div>
+    <div class="form-group"><label>Возраст 70 лет и старше</label><select id="nrs_age"><option value="0">Нет</option><option value="1">Да</option></select></div></div>`;
+  const mustVal = bmi>0?(bmi<18.5?'2':bmi<20?'1':'0'):'0';
+  h_html += `<div class="card"><div class="card-title">MUST — Скрининг недостаточности питания</div>
+    <div class="form-group"><label>ИМТ (автоматически с шага 1)</label>
+    <div style="padding:10px 14px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;font-size:14px;font-weight:600;">${bmiText}</div>
+    <input type="hidden" id="must_bmi" value="${mustVal}"></div>
+    <div class="form-group"><label>Потеря веса за 3–6 мес</label><select id="must_weight"><option value="0">Нет / вес не менялся или набрал</option><option value="1">5–10%</option><option value="2">Более 10%</option></select></div>
+    <div class="form-group"><label>Не ели более 5 дней из-за болезни</label><select id="must_acute"><option value="0">Нет</option><option value="2">Да</option></select></div></div>`;
+  return h_html;
+}
+// ===== STEP 2: DIET =====
+function renderDiet() {
+  let h = `<div class="card"><div class="card-title">Пищевые привычки</div>
+    <div class="form-group"><label>Фрукты и овощи</label><select id="diet_fv">
+      <option value="low">Очень мало — почти не ем, редко бывают</option>
+      <option value="medium" selected>Умеренно — есть при каждом приёме пищи, но немного</option>
+      <option value="high">Хорошо — фрукты и овощи в каждом приёме пищи, достаточное количество</option></select>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:4px">ВОЗ рекомендует ≥400 г овощей и фруктов в день (≈5 порций по 80 г)</p></div>
+    <div class="form-group"><label>Привычки в употреблении соли</label><select id="diet_salt">
+      <option value="low">Почти не солю еду, не ем полуфабрикаты, консервы и фастфуд</option>
+      <option value="medium" selected>Солю при готовке, иногда ем сыр/колбасы, не досаливаю в тарелке</option>
+      <option value="high">Люблю солёное, часто ем фастфуд, всегда досаливаю готовую еду в тарелке</option></select>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Учитывается как добавленная соль, так и «скрытая» в продуктах. ВОЗ рекомендует &lt;5 г/день</p></div>
+    <div class="form-group"><label>Употребление сахара и сладостей</label><select id="diet_sugar">
+      <option value="low">Редко (менее 1 десерта в неделю, чай/кофе без сахара)</option>
+      <option value="medium" selected>Умеренно (1 десерт в день или сахар в напитках)</option>
+      <option value="high">Высокое (сладости в каждом приёме пищи или сладкие напитки/газировки)</option></select>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Рекомендация ВОЗ: менее 25–50 г свободных сахаров в день</p></div>
+    <div class="form-group"><label>Жидкость (стаканов/день)</label><input type="number" id="diet_water" placeholder="стаканов" min="0">
+    <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Включая чай, супы, соки. Маркер гидратации: светло-соломенный цвет мочи</p></div>
+    <div class="form-group"><label>Приёмы пищи/день</label><select id="diet_meals"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5+</option></select></div>
+    <div class="form-group"><label>Специальная диета</label><select id="diet_type"><option value="none">Нет</option><option value="pescetarian">Пескетарианская (рыба, без мяса)</option><option value="vegetarian">Вегетарианская (без мяса)</option><option value="vegan">Веганская (без животных продуктов)</option><option value="glutenfree">Безглютеновая</option><option value="lactosefree">Безлактозная</option></select></div></div>`;
+  return h;
+}
+
+// ===== STEP 3: NUTRITIONAL STATUS =====
+function renderNutri() {
+  const w = parseFloat(formData.gen_weight)||0;
+  let h = `<div class="card"><div class="card-title">Макронутриенты</div>
+    <div class="form-group"><label>Белковые продукты (в среднем за день)</label>
+      <div class="form-row">
+        <div><label style="font-size:12px">Мясо/птица (без рыбы)</label><select id="nutri_protein_meat">
+          <option value="0">Не ем</option><option value="0.5">½ порции</option>
+          <option value="1">1 порция</option><option value="2">2 порции</option>
+          <option value="3">3+ порции</option></select>
+        <p style="font-size:11px;color:var(--text-muted)">1 порция = 100 г (≈25 г белка)</p></div>
+        <div><label style="font-size:12px">Рыба/морепродукты</label><select id="nutri_protein_fish">
+          <option value="0">Не ем</option><option value="0.5">½ порции</option>
+          <option value="1">1 порция</option><option value="2">2 порции</option>
+          <option value="3">3+ порции</option></select>
+        <p style="font-size:11px;color:var(--text-muted)">1 порция = 100 г (≈25 г белка)</p></div>
+      </div>
+      <div class="form-row" style="margin-top:8px">
+        <div><label style="font-size:12px">Яйца/молочные продукты</label><select id="nutri_protein_dairy">
+          <option value="0">Не ем</option><option value="0.5">½ порции</option>
+          <option value="1">1 порция</option><option value="2">2 порции</option>
+          <option value="3">3+ порции</option></select>
+        <p style="font-size:11px;color:var(--text-muted)">1 порция = 2 яйца / 200 мл молока / 100 г творога (≈8 г белка)</p></div>
+        <div><label style="font-size:12px">Бобовые</label><select id="nutri_protein_legumes">
+          <option value="0">Не ем</option><option value="0.5">½ порции</option>
+          <option value="1">1 порция</option><option value="2">2 порции</option>
+          <option value="3">3+ порции</option></select>
+        <p style="font-size:11px;color:var(--text-muted)">1 порция = 100 г готовых (≈8 г белка)</p></div>
+      </div>
+      <div class="form-row" style="margin-top:8px">
+        <div><label style="font-size:12px">Орехи/семена (как белок)</label><select id="nutri_protein_nuts">
+          <option value="0">Не ем</option><option value="0.5">½ порции</option>
+          <option value="1">1 порция</option><option value="2">2 порции</option>
+          <option value="3">3+ порции</option></select>
+        <p style="font-size:11px;color:var(--text-muted)">1 порция = 30 г (≈6 г белка)</p></div>
+      </div>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:8px">⚠️ Растительный белок имеет меньшую биодоступность — при вегетарианской диете рекомендуется на 10–20% больше порций</p></div>
+    <div class="form-group"><label>Овощи и фрукты (в среднем за день)</label><select id="nutri_fiber_vf">
+      <option value="0">Практически не ем (0 порций)</option>
+      <option value="1">1 порция/день</option>
+      <option value="2">2 порции/день</option>
+      <option value="3">3 порции/день</option>
+      <option value="4">4 порции/день</option>
+      <option value="5">5 порций/день</option>
+      <option value="6">6+ порций/день</option></select>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:4px">1 порция = 1 средний фрукт или 1 стакан овощей (≈3 г клетчатки)</p></div>
+    <div class="form-group"><label>Цельные злаки (в среднем за день)</label><select id="nutri_fiber_grains">
+      <option value="0">Не ем (белый хлеб, белый рис, обычная паста)</option>
+      <option value="0.5">½ порции/день</option>
+      <option value="1">1 порция/день</option>
+      <option value="2">2 порции/день</option>
+      <option value="3">3 порции/день</option>
+      <option value="4">4+ порции/день</option></select>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:4px">1 порция = 1 ломтик цельнозернового хлеба, ½ стакана овсянки/гречки/бурого риса (≈4 г клетчатки)</p></div>
+    <div class="form-group"><label>Основные источники жиров</label><select id="nutri_fats"><option value="mixed">Смешанные</option><option value="olive">Оливковое/льняное масло</option><option value="butter">Сливочное масло, животные жиры</option><option value="processed">Фастфуд, маргарин, трансжиры</option></select></div>
+    <div class="form-group"><label>Фастфуд и переработанное мясо (колбаса, сосиски, бекон)</label><select id="nutri_processed">
+      <option value="0">Практически не ем</option>
+      <option value="0.5">1–2 раза/мес</option>
+      <option value="1">1 раз/нед</option>
+      <option value="2">2–3 раза/нед</option>
+      <option value="4">4+ раз/нед</option></select></div></div>`;
+
+  // Red Flags — urgent symptoms
+  h += `<div class="card red-flag-card"><div class="card-title">⚠️ Красные флаги (требуют срочного обращения к врачу)</div>
+    <p style="font-size:13px;color:var(--red-text);margin-bottom:12px">Отметьте «Да», если у вас есть хотя бы один из этих симптомов</p>`;
+  RED_FLAGS.forEach(rf => {
+    h += `<div class="form-group"><label>${rf.text}</label><select id="${rf.id}"><option value="no">Нет</option><option value="yes">Да</option></select></div>`;
+  });
+  h += `</div>`;
+  // Bristol Stool Scale
+  h += `<div class="card"><div class="card-title">Состояние ЖКТ</div>
+    <div class="form-group"><label>Стул (Бристольская шкала)</label><select id="nutri_bristol">
+      <option value="">—</option>
+      <option value="1">Тип 1 — Отдельные твёрдые комочки (запор)</option>
+      <option value="2">Тип 2 — Колбасовидный, комковатый (склонность к запору)</option>
+      <option value="3">Тип 3 — Колбасовидный, с трещинами (норма)</option>
+      <option value="4">Тип 4 — Гладкий, мягкий (норма)</option>
+      <option value="5">Тип 5 — Мягкие кусочки с ровными краями (склонность к диарее)</option>
+      <option value="6">Тип 6 — Рыхлый, кашицеобразный (диарея)</option>
+      <option value="7">Тип 7 — Водянистый, без твёрдых частиц (диарея)</option></select></div>
+    <div class="form-group"><label>Вздутие, газообразование</label><select id="nutri_bloating"><option value="0">Никогда</option><option value="1">Редко (1–2 раза/мес)</option><option value="2">Иногда (1–2 раза/нед)</option><option value="3">Часто (3–5 раз/нед)</option><option value="4">Постоянно (ежедневно)</option></select></div>
+    <div class="form-group"><label>Изжога, рефлюкс</label><select id="nutri_heartburn"><option value="0">Никогда</option><option value="1">Редко (1–2 раза/мес)</option><option value="2">Иногда (1–2 раза/нед)</option><option value="3">Часто (3–5 раз/нед)</option><option value="4">Ежедневно</option></select></div>
+    <div class="form-group"><label>Тошнота, тяжесть после еды</label><select id="nutri_nausea"><option value="0">Никогда</option><option value="1">Редко</option><option value="2">Иногда</option><option value="3">Часто</option><option value="4">После каждого приёма пищи</option></select></div>
+    <div class="form-group"><label>Чередование запоров и диареи</label><select id="nutri_alternating"><option value="no">Нет</option><option value="yes">Да</option></select></div>
+    <p style="font-size:14px;font-weight:500;color:var(--text-secondary);margin-bottom:8px">Пищевые непереносимости</p>
+    <label class="checkbox-item"><input type="checkbox" id="nutri_intol_lactose"><span>Лактоза</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="nutri_intol_gluten"><span>Глютен</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="nutri_intol_fodmap"><span>FODMAP-продукты</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="nutri_intol_other"><span>Другие (укажите в комментарии)</span></label>
+    <div class="form-group"><label>Антибиотикотерапия за последние 6 мес</label><select id="nutri_antibiotics"><option value="0">Нет</option><option value="1">1 курс</option><option value="2">2 курса</option><option value="3">3+ курсов</option></select></div></div>`;
+
+  // Supplements
+  h += `<div class="card"><div class="card-title">БАДы и добавки</div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Что принимаете сейчас или принимали регулярно</p>
+    <label class="checkbox-item" onclick="setTimeout(()=>{toggleSupEffect();toggleSupForm('d')},10)"><input type="checkbox" id="nutri_sup_d"><span>Витамин D</span></label>
+    <div id="supform_d" class="sup-form" style="display:none">
+      <div class="form-row"><div><label style="font-size:12px">Дозировка</label><input type="number" id="nutri_sup_d_dose" placeholder="2000" oninput="validateSupDose('d')"></div>
+      <div><label style="font-size:12px">Единица</label><select id="nutri_sup_d_unit"><option value="ME">МЕ</option><option value="mkg">мкг</option></select></div>
+      <div><label style="font-size:12px">Форма</label><select id="nutri_sup_d_form"><option value="d3">D3 (холекальциферол)</option><option value="d2">D2 (эргокальциферол)</option></select></div></div>
+      <div class="form-group" style="margin-top:6px"><label style="font-size:12px">Длительность</label><select id="nutri_sup_d_dur"><option value="lt1m">&lt;1 мес</option><option value="1-3m">1–3 мес</option><option value="3-6m">3–6 мес</option><option value="6-12m">6–12 мес</option><option value="gt1y">&gt;1 года</option></select></div></div>
+    <label class="checkbox-item" onclick="setTimeout(()=>{toggleSupEffect();toggleSupForm('mg')},10)"><input type="checkbox" id="nutri_sup_mg"><span>Магний</span></label>
+    <div id="supform_mg" class="sup-form" style="display:none">
+      <div class="form-row"><div><label style="font-size:12px">Дозировка</label><input type="number" id="nutri_sup_mg_dose" placeholder="400"></div>
+      <div><label style="font-size:12px">Единица</label><select id="nutri_sup_mg_unit"><option value="mg">мг</option></select></div>
+      <div><label style="font-size:12px">Форма</label><select id="nutri_sup_mg_form"><option value="glycinate">Глицинат</option><option value="citrate">Цитрат</option><option value="oxide">Оксид</option><option value="taurate">Таурат</option><option value="malate">Малат</option></select></div></div>
+      <div class="form-group" style="margin-top:6px"><label style="font-size:12px">Длительность</label><select id="nutri_sup_mg_dur"><option value="lt1m">&lt;1 мес</option><option value="1-3m">1–3 мес</option><option value="3-6m">3–6 мес</option><option value="6-12m">6–12 мес</option><option value="gt1y">&gt;1 года</option></select></div></div>
+    <label class="checkbox-item" onclick="setTimeout(toggleSupEffect,10)"><input type="checkbox" id="nutri_sup_omega"><span>Омега-3</span></label>
+    <div id="supform_omega" class="sup-form" style="display:none">
+      <div class="form-row"><div><label style="font-size:12px">Дозировка EPA+DHA</label><input type="number" id="nutri_sup_omega_dose" placeholder="1000"></div>
+      <div><label style="font-size:12px">Единица</label><select id="nutri_sup_omega_unit"><option value="mg">мг</option></select></div>
+      <div><label style="font-size:12px">Длительность</label><select id="nutri_sup_omega_dur"><option value="lt1m">&lt;1 мес</option><option value="1-3m">1–3 мес</option><option value="3-6m">3–6 мес</option><option value="6-12m">6–12 мес</option><option value="gt1y">&gt;1 года</option></select></div></div></div>
+    <label class="checkbox-item" onclick="setTimeout(()=>{toggleSupEffect();toggleSupForm('iron')},10)"><input type="checkbox" id="nutri_sup_iron"><span>Железо</span></label>
+    <div id="supform_iron" class="sup-form" style="display:none">
+      <div class="form-row"><div><label style="font-size:12px">Дозировка</label><input type="number" id="nutri_sup_iron_dose" placeholder="25" oninput="validateSupDose('iron')"></div>
+      <div><label style="font-size:12px">Единица</label><select id="nutri_sup_iron_unit"><option value="mg">мг</option></select></div>
+      <div><label style="font-size:12px">Форма</label><select id="nutri_sup_iron_form"><option value="bisglycinate">Бисглицинат</option><option value="fumarate">Фумарат</option><option value="sulfate">Сульфат</option><option value="chelate">Хелат</option></select></div></div>
+      <div class="form-group" style="margin-top:6px"><label style="font-size:12px">Длительность</label><select id="nutri_sup_iron_dur"><option value="lt1m">&lt;1 мес</option><option value="1-3m">1–3 мес</option><option value="3-6m">3–6 мес</option><option value="6-12m">6–12 мес</option><option value="gt1y">&gt;1 года</option></select></div></div>
+    <label class="checkbox-item" onclick="setTimeout(()=>{toggleSupEffect();toggleSupForm('b')},10)"><input type="checkbox" id="nutri_sup_b"><span>B-комплекс</span></label>
+    <div id="supform_b" class="sup-form" style="display:none">
+      <div class="form-row"><div><label style="font-size:12px">Длительность</label><select id="nutri_sup_b_dur"><option value="lt1m">&lt;1 мес</option><option value="1-3m">1–3 мес</option><option value="3-6m">3–6 мес</option><option value="6-12m">6–12 мес</option><option value="gt1y">&gt;1 года</option></select></div>
+      <div><label style="font-size:12px">Тип</label><select id="nutri_sup_b_form"><option value="methylated">Метилированный</option><option value="regular">Обычный</option></select></div></div></div>
+    <label class="checkbox-item" onclick="setTimeout(()=>{toggleSupEffect();toggleSupForm('zinc')},10)"><input type="checkbox" id="nutri_sup_zinc"><span>Цинк</span></label>
+    <div id="supform_zinc" class="sup-form" style="display:none">
+      <div class="form-row"><div><label style="font-size:12px">Дозировка</label><input type="number" id="nutri_sup_zinc_dose" placeholder="25" oninput="validateSupDose('zinc')"></div>
+      <div><label style="font-size:12px">Единица</label><select id="nutri_sup_zinc_unit"><option value="mg">мг</option></select></div>
+      <div><label style="font-size:12px">Форма</label><select id="nutri_sup_zinc_form"><option value="picolinate">Пиколинат</option><option value="citrate">Цитрат</option><option value="bisglycinate">Бисглицинат</option><option value="sulfate">Сульфат</option></select></div></div>
+      <div class="form-group" style="margin-top:6px"><label style="font-size:12px">Длительность</label><select id="nutri_sup_zinc_dur"><option value="lt1m">&lt;1 мес</option><option value="1-3m">1–3 мес</option><option value="3-6m">3–6 мес</option><option value="6-12m">6–12 мес</option><option value="gt1y">&gt;1 года</option></select></div></div>
+    <label class="checkbox-item" onclick="setTimeout(toggleSupEffect,10)"><input type="checkbox" id="nutri_sup_probiotic"><span>Пробиотики</span></label>
+    <label class="checkbox-item" onclick="setTimeout(toggleSupEffect,10)"><input type="checkbox" id="nutri_sup_other"><span>Другие</span></label>
+    <div class="form-group" style="margin-top:12px"><label>Другие добавки (комментарий)</label><textarea id="nutri_sup_details" placeholder="Например: Коэнзим Q10 100 мг, Куркумин 500 мг"></textarea></div>
+    <div id="sup_effect_row" style="display:none"><div class="form-group"><label>Эффект от приёма</label><select id="nutri_sup_effect"><option value="">—</option><option value="improved">Есть улучшение</option><option value="no_effect">Нет эффекта</option><option value="unknown">Не знаю / не отслеживал</option></select></div></div></div>`;
+
+  // Eating schedule
+  h += `<div class="card"><div class="card-title">Режим питания</div>
+    <div class="form-group"><label>Практикуете интервальное голодание?</label><select id="nutri_if"><option value="no">Нет</option><option value="16/8">16/8</option><option value="18/6">18/6</option><option value="20/4">20/4</option><option value="other">Другая схема</option></select></div>
+    <p style="font-size:14px;font-weight:500;color:var(--text-secondary);margin-bottom:8px">Какие приёмы пищи чаще пропускаете?</p>
+    <label class="checkbox-item"><input type="checkbox" id="nutri_skip_bf"><span>Завтрак</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="nutri_skip_lunch"><span>Обед</span></label>
+    <label class="checkbox-item"><input type="checkbox" id="nutri_skip_dinner"><span>Ужин</span></label>
+    <div class="form-group"><label>Ночные перекусы</label><select id="nutri_night"><option value="0">Никогда</option><option value="1">Редко (1–2 раза/нед)</option><option value="2">Иногда (3–4 раза/нед)</option><option value="3">Часто (5–6 раз/нед)</option><option value="4">Каждую ночь</option></select></div>
+    <div class="form-group"><label>За сколько часов до сна последний приём пищи?</label><select id="nutri_before_bed"><option value="0">Менее 1 часа</option><option value="1">1–2 часа</option><option value="2">2–3 часа</option><option value="3">Более 3 часов</option></select></div></div>`;
+
+  return h;
+}
+
+// ===== STEP 4: SLEEP (PSQI) =====
+function renderSleep() {
+  let h = `<div class="card"><div class="card-title">Индекс качества сна (PSQI)</div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">За последние 4 недели</p>
+    <div class="form-group"><label>1. Во сколько обычно ложились за последние 4 недели?</label><input type="time" id="psqi_bedtime"></div>
+    <div class="form-group"><label>2. Сколько минут обычно нужно, чтобы заснуть?</label><select id="psqi_latency">
+      <option value="">Не знаю / Не обращаю внимания</option>
+      <option value="0">Засыпаю сразу (0–15 мин)</option>
+      <option value="20">16–30 минут</option>
+      <option value="45">31–60 минут</option>
+      <option value="90">Более 60 минут</option></select></div>
+    <div class="form-group"><label>3. Во сколько обычно вставали за последние 4 недели?</label><input type="time" id="psqi_wake"></div>
+    <div class="form-group"><label>4. Сколько часов фактически спали за последние 4 недели (в среднем)?</label><input type="number" id="psqi_duration" min="0" max="24" placeholder="часов"></div>
+    <div class="form-group"><label>5. Как часто не можете заснуть за 30 мин?</label><select id="psqi_c1">
+      <option value="0">Ни разу</option><option value="1">Менее 1 раза/нед</option><option value="2">1–2 раза/нед</option><option value="3">3+ раз/нед</option></select></div>
+    <div class="form-group"><label>6. Как часто просыпаетесь ночью/рано утром?</label><select id="psqi_c2">
+      <option value="0">Ни разу</option><option value="1">Менее 1 раза/нед</option><option value="2">1–2 раза/нед</option><option value="3">3+ раз/нед</option></select></div>
+    <div class="form-group"><label>7. Как часто встаёте в туалет ночью?</label><select id="psqi_c3">
+      <option value="0">Ни разу</option><option value="1">Менее 1 раза/нед</option><option value="2">1–2 раза/нед</option><option value="3">3+ раз/нед</option></select></div>
+    <div class="form-group"><label>8. Как часто трудно дышать во сне (храп, остановки)?</label><select id="psqi_c4">
+      <option value="0">Ни разу</option><option value="1">Менее 1 раза/нед</option><option value="2">1–2 раза/нед</option><option value="3">3+ раз/нед</option></select></div>
+    <div class="form-group"><label>9. Как часто кашель, першение в горле во сне?</label><select id="psqi_c5">
+      <option value="0">Ни разу</option><option value="1">Менее 1 раза/нед</option><option value="2">1–2 раза/нед</option><option value="3">3+ раз/нед</option></select></div>
+    <div class="form-group"><label>10. Как часто чувствуете холод во сне?</label><select id="psqi_c6">
+      <option value="0">Ни разу</option><option value="1">Менее 1 раза/нед</option><option value="2">1–2 раза/нед</option><option value="3">3+ раз/нед</option></select></div>
+    <div class="form-group"><label>11. Как часто чувствуете жар во сне?</label><select id="psqi_c7">
+      <option value="0">Ни разу</option><option value="1">Менее 1 раза/нед</option><option value="2">1–2 раза/нед</option><option value="3">3+ раз/нед</option></select></div>
+    <div class="form-group"><label>12. Как часто бывают кошмары?</label><select id="psqi_c8">
+      <option value="0">Ни разу</option><option value="1">Менее 1 раза/нед</option><option value="2">1–2 раза/нед</option><option value="3">3+ раз/нед</option></select></div>
+    <div class="form-group"><label>13. Как часто боль мешает спать?</label><select id="psqi_c9">
+      <option value="0">Ни разу</option><option value="1">Менее 1 раза/нед</option><option value="2">1–2 раза/нед</option><option value="3">3+ раз/нед</option></select></div>
+    <div class="form-group"><label>14. Как часто принимаете снотворные?</label><select id="psqi_c10">
+      <option value="0">Ни разу</option><option value="1">Менее 1 раза/нед</option><option value="2">1–2 раза/нед</option><option value="3">3+ раз/нед</option></select></div>
+    <div class="form-group"><label>15. Как часто за последние 4 недели вы чувствовали сонливость/утомление (например, за рулём, во время еды или общения)?</label><select id="psqi_c11">
+      <option value="0">Ни разу</option><option value="1">Менее 1 раза/нед</option><option value="2">1–2 раза/нед</option><option value="3">3+ раз/нед</option></select></div>
+    <div class="form-group"><label>16. Насколько трудно было сохранять энтузиазм?</label><select id="psqi_c12">
+      <option value="0">Совсем не трудно</option><option value="1">Немного трудно</option><option value="2">Довольно трудно</option><option value="3">Очень трудно</option></select></div>
+    <div class="form-group"><label>17. Как оцениваете качество сна в целом?</label><select id="psqi_quality">
+      <option value="0">Очень хорошее</option><option value="1">Довольно хорошее</option><option value="2">Довольно плохое</option><option value="3">Очень плохое</option></select></div>
+    <div class="form-group"><label>18. Есть ли рядом храпящий партнёр/сосед по комнате?</label><select id="psqi_partner" onchange="toggleSnore()">
+      <option value="no">Нет</option><option value="yes">Да</option></select>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Эта информация не влияет на индекс PSQI, но помогает оценить риск апноэ сна и метаболических нарушений</p></div>
+    <div id="snore_detail" style="display:none"><div class="form-group"><label>19. Как часто он/она храпит?</label><select id="psqi_snore">
+      <option value="0">Ни разу</option><option value="1">Менее 1 раза/нед</option><option value="2">1–2 раза/нед</option><option value="3">3+ раз/нед</option></select></div></div>
+  </div>`;
+  return h;
+}
+// ===== STEP 5: PHYSICAL ACTIVITY =====
+function renderActivity() {
+  let h = `<div class="card"><div class="card-title">Физическая активность</div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">За последние 7 дней</p>
+    <div class="form-row"><div class="form-group"><label>Интенсивная активность (дней)</label><input type="number" id="ipa_vd" min="0" max="7"></div>
+    <div class="form-group"><label>Средняя длительность</label><select id="ipa_vm">
+      <option value="0">0 мин</option><option value="15">10–15 мин (короткая тренировка)</option>
+      <option value="30">30 мин</option><option value="45">45 мин</option>
+      <option value="60">60 мин и более</option></select></div></div>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Интенсивная: бег, кроссфит, велоспорт — заставляет тяжело дышать или сильно потеть, невозможно поддерживать разговор</p>
+    <div class="form-row"><div class="form-group"><label>Умеренная активность (дней)</label><input type="number" id="ipa_md" min="0" max="7"></div>
+    <div class="form-group"><label>Средняя длительность</label><select id="ipa_mm">
+      <option value="0">0 мин</option><option value="30">30 мин (активная прогулка/танцы)</option>
+      <option value="60">60 мин</option><option value="90">90 мин и более</option></select></div></div>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Умеренная: быстрая ходьба, танцы, плавание — можно говорить, но не петь</p>
+    <div class="form-row"><div class="form-group"><label>Ходьба (дней)</label><input type="number" id="ipa_wd" min="0" max="7"></div>
+    <div class="form-group"><label>Средняя длительность</label><select id="ipa_wm">
+      <option value="0">0 мин</option><option value="15">10–15 мин</option>
+      <option value="30">30 мин</option><option value="60">60 мин и более</option></select></div></div>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Ходьба: прогулка, ходьба на работе, пешие перемещения</p>
+    <div class="form-group"><label>Сколько часов в день вы обычно сидите?</label><select id="ipa_sit">
+      <option value="120">До 2 часов (очень активный день)</option><option value="300">3–5 часов (активная работа)</option>
+      <option value="480" selected>6–8 часов (офисная работа)</option><option value="660">Более 10 часов (малоподвижный образ жизни)</option></select>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Учитывайте работу, транспорт и время у экрана</p></div></div>`;
+  return h;
+}
+// ===== STEP 5: RISK FACTORS =====
+function renderRisk() {
+  let h = `<div class="card"><div class="card-title">Курение</div>
+    <div class="form-group"><label>Курите ли вы?</label><select id="risk_smoke" onchange="toggleSmoke()">
+      <option value="never">Никогда не курил</option>
+      <option value="former">Бросил</option>
+      <option value="current">Курю сейчас</option></select></div>
+    <div id="smoke_current" style="display:none">
+    <div class="form-group"><label>Сигарет в день</label><input type="number" id="risk_cigday" min="0" placeholder="шт"></div>
+    <div class="form-group"><label>Лет стажа курения</label><input type="number" id="risk_cigyears_current" min="0" placeholder="лет"></div>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Пачко-леты = (сигарет/день ÷ 20) × лет стажа</p></div>
+    <div id="smoke_former" style="display:none">
+    <div class="form-group"><label>Как давно бросили?</label><select id="risk_quit_ago">
+      <option value="">—</option>
+      <option value="1m">Менее 1 месяца</option>
+      <option value="3m">1–3 месяца</option>
+      <option value="6m">3–6 месяцев</option>
+      <option value="1y">6–12 месяцев</option>
+      <option value="2y">1–2 года</option>
+      <option value="5y">2–5 лет</option>
+      <option value="10y">5–10 лет</option>
+      <option value="10y+">Более 10 лет</option></select></div>
+    <div class="form-group"><label>Стаж курения до того, как бросили (лет)</label><input type="number" id="risk_cigyears_former" min="0" placeholder="лет"></div>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:4px">Пачко-леты = (сигарет/день ÷ 20) × лет стажа</p></div></div>`;
+  h += `<div class="card"><div class="card-title">Алкоголь (AUDIT-C)</div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">За последние 12 месяцев</p>
+    <div class="form-group"><label>Употребляете ли вы алкоголь?</label><select id="risk_aud_status" onchange="toggleAlcohol()">
+      <option value="never">Никогда не употреблял</option>
+      <option value="former">Раньше употреблял, сейчас нет</option>
+      <option value="current">Употребляю</option></select></div>
+    <div id="alcohol_former" style="display:none">
+    <div class="form-group"><label>Как давно прекратили?</label><select id="risk_alc_quit">
+      <option value="">—</option>
+      <option value="1m">Менее 1 месяца</option>
+      <option value="3m">1–3 месяца</option>
+      <option value="6m">3–6 месяцев</option>
+      <option value="1y">6–12 месяцев</option>
+      <option value="2y">1–2 года</option>
+      <option value="5y">2–5 лет</option>
+      <option value="5y+">Более 5 лет</option></select></div></div>
+    <div id="alcohol_details" style="display:none">
+    <div class="form-group"><label>1. Как часто употребляете алкоголь?</label><select id="risk_aud1">
+      <option value="0">Раз в месяц или реже</option><option value="1">2–4 раза/мес</option><option value="2">2–3 раза/нед</option><option value="3">4+ раз/нед</option></select></div>
+    <div class="form-group"><label>2. Сколько порций в типичный день (1 порция = 10 г чистого алкоголя)?</label><select id="risk_aud2">
+      <option value="0">1–2</option><option value="1">3–4</option><option value="2">5–6</option><option value="3">7–9</option><option value="4">10+</option></select></div>
+    <div class="form-group"><label>3. Как часто выпиваете 6+ порций за раз?</label><select id="risk_aud3">
+      <option value="0">Никогда</option><option value="1">Реже раза/мес</option><option value="2">Раз в месяц</option><option value="3">Раз в неделю</option><option value="4">Ежедневно/почти ежедневно</option></select></div></div></div>`;
+  h += `<div class="card"><div class="card-title">Артериальное давление</div>
+    <div class="form-row"><div class="form-group"><label>Систолическое (верхнее)</label><input type="number" id="risk_bp_sys" min="60" max="260" placeholder="мм рт.ст." oninput="calcBP()"></div>
+    <div class="form-group"><label>Диастолическое (нижнее)</label><input type="number" id="risk_bp_dia" min="30" max="160" placeholder="мм рт.ст." oninput="calcBP()"></div></div>
+    <div id="bp_result" style="display:none"><div class="score-display"><div><div class="score-value" id="bp_value">—</div><div class="score-label">Артериальное давление</div></div><div class="score-status green" id="bp_status">—</div></div></div></div>`;
+  return h;
+}
+
+// ===== STEP 6: MENTAL HEALTH =====
+function renderMental() {
+  const phq=['Мало интереса или удовольствия','Подавленность, депрессия, безнадёжность','Проблемы со сном','Усталость или недостаток энергии','Плохой аппетит или переедание','Чувство вины или никчёмности','Трудности с концентрацией','Замедленность или беспокойство','Мысли о самоповреждении'];
+  const gad=['Нервозность, тревожность','Невозможность прекратить беспокоиться','Слишком много беспокойства','Трудности с расслаблением','Беспокойство, невозможность сидеть','Лёгкая раздражительность','Страхи, что случится что-то ужасное'];
+  let h = `<div class="card"><div class="card-title">Ваше самочувствие</div>
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">За последние 2 недели</p>`;
+  phq.forEach((q,i)=>{h+=`<div class="form-group"><label>${i+1}. ${q}</label><select id="phq_${i}" onchange="checkPHQ9Suicide()"><option value="0">Никогда</option><option value="1">Несколько дней</option><option value="2">Больше половины дней</option><option value="3">Почти каждый день</option></select></div>`;});
+  gad.forEach((q,i)=>{h+=`<div class="form-group"><label>${i+10}. ${q}</label><select id="gad_${i}"><option value="0">Никогда</option><option value="1">Несколько дней</option><option value="2">Больше половины дней</option><option value="3">Почти каждый день</option></select></div>`;});
+  h += `</div>`;
+  return h;
+}
+function checkPHQ9Suicide() {
+  collectCurrentStepData();
+  const phq9item9 = parseInt(formData.phq_8||0);
+  if (phq9item9 > 0) {
+    let el = document.getElementById('phq9_emergency');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'phq9_emergency';
+      el.innerHTML = `<div class="emergency-block" style="margin-top:16px">
+        <h3>🆘 Если вам тяжело прямо сейчас</h3>
+        <p>Вы указали на наличие мыслей о самоповреждении. Пожалуйста, обратитесь за помощью:</p>
+        <p><span class="phone">8-800-2000-122</span> — Телефон доверия (бесплатно, анонимно)</p>
+        <p><span class="phone">8-499-791-20-50</span> — Московская служба психологической помощи</p>
+        <p><span class="phone">8-800-333-44-34</span> — Российская телефонная служба неотложной психологической помощи</p>
+        <p style="font-size:13px;color:var(--text-muted);margin-top:8px">Звонок бесплатный. Вы не одни.</p></div>`;
+      const m = document.getElementById('mainContent');
+      m.appendChild(el);
+    }
+  } else {
+    document.getElementById('phq9_emergency')?.remove();
+  }
+}
+// ===== STEP 7: LAB REFERRAL =====
+function renderLabReferral() {
+  const gender = formData.gen_gender||'';
+  const catNames = {
+    energy:'Энергия и нервная система', appearance:'Внешний вид (кожа, волосы, ногти)',
+    muscle:'Мышцы и кости', gi:'ЖКТ', specific:'Специфические ощущения',
+    female:'Женское здоровье', meds:'Лекарства и добавки', thyroid:'Щитовидная железа',
+    adrenal:'Надпочечники', other:'Прочее'
+  };
+  const catOrder = ['energy','appearance','muscle','gi','specific','female','meds','thyroid','adrenal','other'];
+  let h = `<div class="card"><div class="card-title">Ваши симптомы</div>
+    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px">Отметьте все симптомы, которые вам знакомы. По результатам будут рекомендованы лабораторные анализы.</p>`;
+  catOrder.forEach(cat => {
+    const items = LAB_SYMPTOMS.filter(s => s.cat === cat && (!s.gender || s.gender === gender));
+    if (items.length === 0) return;
+    h += `<div class="category-header">${catNames[cat]||cat}</div>`;
+    items.forEach(s => {
+      h += `<label class="checkbox-item"><input type="checkbox" id="lab_sym_${s.id}"><span>${s.text}</span></label>`;
+    });
+  });
+  h += `</div>`;
+  return h;
+}
+// ===== STEP 8: RESULTS =====
+function renderResults() {
+  let h = `<div class="card"><div class="card-title">Общие результаты</div><div id="res_general"></div></div>
+  <div class="card"><div class="card-title">Скрининг питания</div><div id="res_nutrition"></div></div>
+  <div class="card"><div class="card-title">Пищевые привычки</div><div id="res_diet"></div></div>
+  <div class="card"><div class="card-title">Нутрициологический статус</div><div id="res_nutri"></div></div>
+  <div class="card"><div class="card-title">Сон и активность</div><div id="res_lifestyle"></div></div>
+  <div class="card"><div class="card-title">Факторы риска</div><div id="res_risk"></div></div>
+  <div class="card"><div class="card-title">Психическое здоровье</div><div id="res_mental"></div></div>
+  <div class="card"><div class="card-title">Рекомендованные анализы</div><div id="res_lab"></div></div>
+  <div class="card"><div class="card-title">Общие рекомендации</div><div id="res_recs"></div></div>
+  <div class="card" style="text-align:center;padding:24px">
+    <p style="font-size:16px;font-weight:600;margin-bottom:12px">Экспорт результатов</p>
+    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px">Скачайте файл JSON и отправьте его врачу или загрузите в AI-ассистент для расшифровки</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <button class="nav-btn next" onclick="exportJSON()" style="font-size:15px;padding:14px 36px">Скачать JSON</button>
+    <button class="nav-btn next" onclick="exportText()" style="font-size:15px;padding:14px 36px;background:var(--green)">Скачать текст (для врача)</button>
+    <button class="nav-btn next" onclick="window.print()" style="font-size:15px;padding:14px 36px;background:var(--text-secondary)">Печать / PDF</button>
+    </div>
+  </div>`;
+  return h;
+}
+function renderResultsDashboard() {
+  // PHQ-9 suicide risk check — shown even if form is incomplete
+  const phq9item9 = parseInt(formData.phq_8||0);
+  if (phq9item9 > 0) {
+    document.getElementById('res_general').innerHTML = `<div class="emergency-block">
+      <h3>🆘 Если вам тяжело прямо сейчас</h3>
+      <p>Вы указали на наличие мыслей о самоповреждении. Пожалуйста, обратитесь за помощью:</p>
+      <p><span class="phone">8-800-2000-122</span> — Телефон доверия (бесплатно, анонимно)</p>
+      <p><span class="phone">8-499-791-20-50</span> — Московская служба психологической помощи</p>
+      <p><span class="phone">8-800-333-44-34</span> — Российская телефонная служба неотложной психологической помощи</p>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:8px">Звонок бесплатный. Вы не одни.</p></div>`;
+  }
+
+  // Check if all steps are filled
+  let allFilled = true;
+  for(let i=0;i<STEPS.length-1;i++){
+    if(!isStepAnswered(i)){allFilled=false;break;}
+  }
+  if(!allFilled){
+    if (phq9item9 <= 0) {
+      document.getElementById('res_general').innerHTML = '<div style="text-align:center;padding:40px 20px;"><p style="font-size:18px;font-weight:600;margin-bottom:8px;">Анкета заполнена не полностью</p><p style="color:var(--text-secondary);margin-bottom:20px;">Заполните все разделы, чтобы увидеть результаты. Нажмите на кружок вверху — зелёные заполнены, красные — ещё нет.</p><button class="nav-btn next" onclick="goToStep(0)">Вернуться к началу</button></div>';
+    }
+    document.getElementById('res_nutrition').innerHTML = '';
+    document.getElementById('res_diet').innerHTML = '';
+    document.getElementById('res_nutri').innerHTML = '';
+    document.getElementById('res_risk').innerHTML = '';
+    document.getElementById('res_lifestyle').innerHTML = '';
+    document.getElementById('res_mental').innerHTML = '';
+    document.getElementById('res_lab').innerHTML = '';
+    document.getElementById('res_recs').innerHTML = '';
+    return;
+  }
+
+  // Red flags results
+  const redFlags = [];
+  RED_FLAGS.forEach(rf => { if (formData[rf.id] === 'yes') redFlags.push(rf.text); });
+  if (redFlags.length > 0) {
+    document.getElementById('res_general').innerHTML += `<div class="emergency-block" style="margin-top:16px">
+      <h3>⚠️ Обнаружены красные флаги</h3>
+      <p>Вы отметили следующие симптомы, требующие <b>срочного обращения к врачу</b>:</p>
+      <ul style="padding-left:20px;line-height:1.8">${redFlags.map(f=>'<li>'+f+'</li>').join('')}</ul>
+      <p>Не откладывайте визит к терапевту или гастроэнтерологу. При остром состоянии вызовите <b>103</b> или <b>112</b>.</p></div>`;
+  }
+
+  // Medical disclaimer
+  const disclaimerHtml = `<div style="background:#fef2f2;border:2px solid #ef4444;border-radius:12px;padding:20px;margin-bottom:16px;text-align:center;">
+    <p style="font-size:18px;font-weight:700;color:#991b1b;margin-bottom:8px;">⚠️ ВНИМАНИЕ: ЭТО СКРИНИНГ, А НЕ ДИАГНОЗ</p>
+    <p style="font-size:15px;color:#991b1b;line-height:1.6;">Результаты данной анкеты носят <b>информационный характер</b> и не являются медицинским диагнозом. Все рекомендации носят предварительный характер. Для постановки диагноза и назначения лечения <b>обязательно обратитесь к врачу</b>. Не занимайтесь самолечением на основе результатов анкеты.</p>
+  </div>`;
+  document.getElementById('res_general').innerHTML += disclaimerHtml;
+
+  // General
+  const h = parseFloat(formData.gen_height)||0, w = parseFloat(formData.gen_weight)||0;
+  const repro = formData.gen_repro||'none';
+  const isPregnant = (formData.gen_gender === 'female') && repro.startsWith('pregnant');
+  const isBreastfeeding = repro === 'breastfeeding';
+  const isPlanning = repro === 'planning';
+  const bmi = (isPregnant) ? '—' : (h>0&&w>0)?(w/((h/100)*(h/100))).toFixed(1):'—';
+  const waist = formData.gen_waist||'—';
+  let genHtml = `<div class="score-display"><div><div class="score-value">${bmi}</div><div class="score-label">ИМТ${isPregnant?' (не расч.)':''}</div></div><div><div class="score-value">${waist}</div><div class="score-label">Талия (см)</div></div></div>`;
+  // Reproductive status
+  if (isPregnant) {
+    const trimNames = {pregnant1:'1 триместр',pregnant2:'2 триместр',pregnant3:'3 триместр'};
+    genHtml += `<p style="margin-top:12px;color:#be185d;font-weight:600">Беременность: ${trimNames[repro]||repro}</p>`;
+    genHtml += `<p style="font-size:13px;color:var(--orange)">Обязателен приём фолатов (400–800 мкг/день). Проконсультируйтесь с врачом по безопасности всех принимаемых БАДов.</p>`;
+  } else if (isBreastfeeding) {
+    genHtml += `<p style="margin-top:12px;color:#be185d;font-weight:600">Кормление грудью</p>`;
+    genHtml += `<p style="font-size:13px;color:var(--orange)">Повышенная потребность в калориях (+450–500 ккал/день), железе, йоде и витамине D</p>`;
+  } else if (isPlanning) {
+    genHtml += `<p style="margin-top:12px;color:#be185d;font-weight:600">Планирует беременность</p>`;
+    genHtml += `<p style="font-size:13px;color:var(--orange)">Рекомендуется начать приём фолатов (400 мкг/день) за 3 месяца до зачатия</p>`;
+  }
+  // Menstrual status
+  if (formData.gen_gender === 'female' && !isPregnant) {
+    const mensFlow = formData.gen_mens_flow||'';
+    const mensDays = formData.gen_mens_days||'';
+    if (mensFlow) {
+      const flowNames = {light:'Умеренная',heavy:'Обильная',veryheavy:'Очень обильная'};
+      const flowCls = {light:'green',heavy:'orange',veryheavy:'red'};
+      genHtml += `<p style="margin-top:12px">Менструации: <b>${flowNames[mensFlow]||mensFlow}</b> <span style="color:var(--${flowCls[mensFlow]||'yellow'})">(${mensDays?mensDays+' дней':''})</span></p>`;
+      if (mensFlow === 'heavy' || mensFlow === 'veryheavy') {
+        genHtml += `<p style="font-size:13px;color:var(--orange)">Повышенный риск железодефицита — рекомендуется контроль ферритина</p>`;
+      }
+    }
+  }
+  document.getElementById('res_general').innerHTML += genHtml;
+
+  // Nutrition
+  const nrsNutritionStatus = Math.max(parseInt(formData.nrs_bmi||0), parseInt(formData.nrs_weight||0), parseInt(formData.nrs_intake||0));
+  const nrsDisease = parseInt(formData.nrs_disease||0);
+  const nrsAge = parseInt(formData.nrs_age||0);
+  const nrs = nrsNutritionStatus + nrsDisease + nrsAge;
+  const must = parseInt(formData.must_bmi||0)+parseInt(formData.must_weight||0)+parseInt(formData.must_acute||0);
+  if (isPregnant) {
+    document.getElementById('res_nutrition').innerHTML = `<p style="color:var(--text-secondary)">Шкалы NRS-2002 и MUST не применяются (не валидированы для оценки во время беременности).</p>`;
+  } else {
+    let nh = `<p>NRS-2002: <b>${nrs}</b> баллов ${nrs>=3?'<span style="color:var(--red)">(риск)</span>':'<span style="color:var(--green)">(нет риска)</span>'}</p>`;
+    nh += `<p>MUST: <b>${must}</b> баллов ${must>=2?'<span style="color:var(--red)">(высокий риск)</span>':must>=1?'<span style="color:var(--orange)">(средний)</span>':'<span style="color:var(--green)">(низкий)</span>'}</p>`;
+    document.getElementById('res_nutrition').innerHTML = nh;
+  }
+
+  // Diet — WHO recommendations
+  const fvLevel = formData.diet_fv||'medium';
+  const saltLevel = formData.diet_salt||'medium';
+  const sugarLevel = formData.diet_sugar||'medium';
+  const water = parseInt(formData.diet_water)||0;
+  const meals = parseInt(formData.diet_meals)||0;
+  const dietType = formData.diet_type||'none';
+  let dh = '';
+  // Fruits & vegetables: WHO ≥400g/day (behavioral assessment)
+  if (fvLevel === 'high') {
+    dh += `<p>Фрукты и овощи: <b style="color:var(--green)">Хорошо</b> — овощи и фрукты в каждом приёме пищи (≈≥5 порций/день по ВОЗ)</p>`;
+  } else if (fvLevel === 'low') {
+    dh += `<p>Фрукты и овощи: <b style="color:var(--red)">Мало</b> — ниже нормы ВОЗ (рекомендация: ≥5 порций ≈400 г/день)</p>`;
+  } else {
+    dh += `<p>Фрукты и овощи: <b style="color:var(--orange)">Умеренно</b> — ниже нормы ВОЗ (рекомендация: ≥5 порций ≈400 г/день)</p>`;
+  }
+  // Salt: behavioral categories
+  if (saltLevel === 'high') {
+    dh += `<p>Соль: <b style="color:var(--red)">Высокое потребление</b> — риск задержки жидкости и давления</p>`;
+  } else if (saltLevel === 'medium') {
+    dh += `<p>Соль: <b style="color:var(--green)">Умеренное потребление</b></p>`;
+  } else {
+    dh += `<p>Соль: <b style="color:var(--green)">Низкое потребление (хорошо)</b></p>`;
+  }
+  // Sugar: behavioral categories
+  if (sugarLevel === 'high') {
+    dh += `<p>Сахар: <b style="color:var(--red)">Высокое потребление</b> — риск инсулинорезистентности (ВОЗ: <25–50 г/день)</p>`;
+  } else if (sugarLevel === 'medium') {
+    dh += `<p>Сахар: <b style="color:var(--green)">Умеренное потребление</b></p>`;
+  } else {
+    dh += `<p>Сахар: <b style="color:var(--green)">Низкое потребление (хорошо)</b></p>`;
+  }
+  // Water — EFSA: 2.0L women (~8 cups), 2.5L men (~10 cups)
+  if (water > 0) {
+    const waterTarget = formData.gen_gender === 'male' ? 8 : 6;
+    const wCls = water >= waterTarget ? 'green' : 'orange';
+    const wTxt = water >= waterTarget ? 'Достаточно' : `Рекомендуется ${waterTarget}–${waterTarget+2} стаканов/день (EFSA: ${formData.gen_gender==='male'?'2.5':'2.0'} л/день)`;
+    dh += `<p>Вода: <b>${water}</b> стаканов/день <span style="color:var(--${wCls})">(${wTxt})</span></p>`;
+  }
+  // Meals
+  if (meals > 0) {
+    const mCls = meals >= 3 ? 'green' : 'orange';
+    const mTxt = meals >= 3 ? 'Нормальный режим' : 'Рекомендуется регулярное питание без длительных пропусков';
+    dh += `<p>Приёмы пищи: <b>${meals}</b>/день <span style="color:var(--${mCls})">(${mTxt})</span></p>`;
+  }
+  // Special diet
+  if (dietType !== 'none') {
+    const dietNames = {pescetarian:'Пескетарианская',vegetarian:'Вегетарианская',vegan:'Веганская',glutenfree:'Безглютеновая',lactosefree:'Безлактозная'};
+    dh += `<p>Специальная диета: <b>${dietNames[dietType]||dietType}</b></p>`;
+  }
+  document.getElementById('res_diet').innerHTML = dh || '<p style="color:var(--text-muted)">Нет данных</p>';
+
+  // ===== NUTRITIONAL STATUS =====
+  // Protein — subcategories with different protein per portion
+  const proteinMeat = parseFloat(formData.nutri_protein_meat)||0;     // ≈25g per portion
+  const proteinDairy = parseFloat(formData.nutri_protein_dairy)||0;   // ≈8g per portion
+  const proteinLegumes = parseFloat(formData.nutri_protein_legumes)||0; // ≈8g per portion
+  const proteinNuts = parseFloat(formData.nutri_protein_nuts)||0;     // ≈6g per portion
+  const estimatedProteinG = Math.round(proteinMeat * 25 + proteinDairy * 8 + proteinLegumes * 8 + proteinNuts * 6);
+  const totalProteinPortions = proteinMeat + proteinDairy + proteinLegumes + proteinNuts;
+  const proteinPerKg = (w > 0) ? (estimatedProteinG / w).toFixed(1) : null;
+  const fiberVF = parseFloat(formData.nutri_fiber_vf)||0;       // ≈3g fiber per portion
+  const fiberGrains = parseFloat(formData.nutri_fiber_grains)||0; // ≈4g fiber per portion
+  const estimatedFiberG = Math.round(fiberVF * 3 + fiberGrains * 4);
+  const fish = parseFloat(formData.nutri_protein_fish)||0; // fish portions/day
+  const nuts = parseFloat(formData.nutri_protein_nuts)||0; // reuse protein nuts portions/day
+  const fats = formData.nutri_fats||'';
+  const processed = parseInt(formData.nutri_processed)||0;
+  const bristol = formData.nutri_bristol||'';
+  const bloating = parseInt(formData.nutri_bloating)||0;
+  const heartburn = parseInt(formData.nutri_heartburn)||0;
+  const nausea = parseInt(formData.nutri_nausea)||0;
+  const alternating = formData.nutri_alternating||'no';
+  const antibiotics = parseInt(formData.nutri_antibiotics)||0;
+  const nightSnack = parseInt(formData.nutri_night)||0;
+  const beforeBed = parseInt(formData.nutri_before_bed)||0;
+  const ifasting = formData.nutri_if||'no';
+  const skipBf = formData.nutri_skip_bf||false;
+  const skipLunch = formData.nutri_skip_lunch||false;
+  const skipDinner = formData.nutri_skip_dinner||false;
+
+  // Supplement profile
+  const sups = [];
+  if(formData.nutri_sup_d) sups.push('Витамин D');
+  if(formData.nutri_sup_mg) sups.push('Магний');
+  if(formData.nutri_sup_omega) sups.push('Омега-3');
+  if(formData.nutri_sup_iron) sups.push('Железо');
+  if(formData.nutri_sup_b) sups.push('B-комплекс');
+  if(formData.nutri_sup_zinc) sups.push('Цинк');
+  if(formData.nutri_sup_probiotic) sups.push('Пробиотики');
+  if(formData.nutri_sup_other) sups.push('Другие');
+  const supEffect = formData.nutri_sup_effect||'';
+
+  // GI score
+  const giScore = bloating + heartburn + nausea + (alternating==='yes'?2:0) + antibiotics;
+
+  let nh2 = '';
+  // Protein assessment — subcategories with different protein per portion
+  if (totalProteinPortions > 0) {
+    let pCls, pTxt;
+    if (totalProteinPortions < 2) { pCls = 'red'; pTxt = 'Критически мало'; }
+    else if (totalProteinPortions < 4) { pCls = 'orange'; pTxt = 'Ниже нормы (рекомендуется 4+ порции/день)'; }
+    else { pCls = 'green'; pTxt = 'Норма'; }
+    nh2 += `<p>Белок: <b>${totalProteinPortions.toFixed(1)}</b> порций/день ≈ ${estimatedProteinG} г/день`;
+    if (proteinPerKg) {
+      const pkCls = proteinPerKg >= 0.8 && proteinPerKg <= 2.0 ? 'green' : proteinPerKg < 0.8 ? 'orange' : 'yellow';
+      nh2 += ` (${proteinPerKg} г/кг массы тела <span style="color:var(--${pkCls})">(норма 0.8–1.2 г/кг)</span>)`;
+    }
+    nh2 += ` <span style="color:var(--${pCls})">(${pTxt})</span></p>`;
+  } else {
+    nh2 += `<p>Белок: <b style="color:var(--red)">Практически не потребляет</b></p>`;
+  }
+  // Fiber assessment — vegetables/fruits (≈3g) + grains (≈4g); target: ≥25g/day
+  if (estimatedFiberG > 0) {
+    let fCls = 'green', fTxt = 'Норма (≥25 г/день)';
+    if (estimatedFiberG < 10) { fCls = 'red'; fTxt = 'Критически мало (<10 г/день)'; }
+    else if (estimatedFiberG < 25) { fCls = 'orange'; fTxt = 'Ниже нормы (10–25 г/день)'; }
+    nh2 += `<p>Клетчатка: ≈ ${estimatedFiberG} г/день <span style="color:var(--${fCls})">(${fTxt})</span></p>`;
+  } else {
+    nh2 += `<p>Клетчатка: <b style="color:var(--red)">Практически не потребляет</b></p>`;
+  }
+  // Omega-3 assessment — fish portions/day (WHO: ≥2 servings/week ≈ ≥0.3 portions/day)
+  if (fish > 0) {
+    let oCls = fish >= 0.5 ? 'green' : fish >= 0.25 ? 'orange' : 'red';
+    let oTxt = fish >= 0.5 ? 'Достаточно (≈≥3 порций/нед)' : fish >= 0.25 ? 'Ниже нормы (рекомендуется ≥2 раза/нед)' : 'Мало';
+    nh2 += `<p>Рыба/морепродукты: <b>${fish} порц./день</b> <span style="color:var(--${oCls})">(${oTxt})</span></p>`;
+  } else {
+    nh2 += `<p>Рыба: <b style="color:var(--red)">Не ест рыбу</b></p>`;
+  }
+  if (nuts > 0) {
+    let nCls = nuts >= 1 ? 'green' : nuts >= 0.5 ? 'orange' : 'red';
+    let nTxt = nuts >= 1 ? 'Достаточно (≥1 порция/день)' : nuts >= 0.5 ? 'Ниже нормы' : 'Мало';
+    nh2 += `<p>Орехи/семена: <b>${nuts} порц./день</b> <span style="color:var(--${nCls})">(${nTxt})</span></p>`;
+  } else {
+    nh2 += `<p>Орехи/семена: <b style="color:var(--red)">Не ест</b></p>`;
+  }
+  // Fat quality
+  if (fats) {
+    const fatNames = {mixed:'Смешанные источники',olive:'Полезные масла (оливковое/льняное)',butter:'Животные жиры',processed:'Трансжиры/фастфуд'};
+    const fatCls = {mixed:'yellow',olive:'green',butter:'orange',processed:'red'};
+    nh2 += `<p>Источники жиров: <b>${fatNames[fats]||fats}</b> <span style="color:var(--${fatCls[fats]||'yellow'})"></span></p>`;
+  }
+  // Processed foods
+  const procLabels = {'0':'Практически не ест','0.5':'1–2 раза/мес','1':'1 раз/нед','2':'2–3 раза/нед','4':'4+ раз/нед'};
+  if (processed > 0) {
+    let prCls = processed <= 1 ? 'green' : processed <= 2 ? 'orange' : 'red';
+    let prTxt = processed <= 1 ? 'Умеренно' : processed <= 2 ? 'Повышено' : 'Высокое потребление';
+    nh2 += `<p>Фастфуд/переработанное мясо: <b>${procLabels[processed]||processed}</b> <span style="color:var(--${prCls})">(${prTxt})</span></p>`;
+  } else {
+    nh2 += `<p>Фастфуд/переработанное мясо: <b style="color:var(--green)">Практически не ест</b></p>`;
+  }
+
+  // Bristol scale
+  if (bristol) {
+    let bCls = 'green', bTxt = 'Норма';
+    if (bristol <= 2) { bCls = 'orange'; bTxt = 'Запор'; }
+    else if (bristol <= 4) { bCls = 'green'; bTxt = 'Норма'; }
+    else { bCls = 'orange'; bTxt = 'Диарея'; }
+    nh2 += `<p>Стул: <b>Тип ${bristol}</b> <span style="color:var(--${bCls})">(${bTxt})</span></p>`;
+  }
+
+  // GI assessment
+  nh2 += `<p>Балл ЖКТ: <b>${giScore}</b>/17 ${giScore<=2?'<span style="color:var(--green)">(норма)</span>':giScore<=5?'<span style="color:var(--orange)">(умеренные нарушения)</span>':'<span style="color:var(--red)">(выраженные нарушения)</span>'}</p>`;
+  if (bloating >= 3) nh2 += `<p style="font-size:13px;color:var(--orange)">Частое вздутие — возможна непереносимость или СИБР</p>`;
+  if (heartburn >= 3) nh2 += `<p style="font-size:13px;color:var(--orange)">Частая изжога — возможен ГЭРБ</p>`;
+  if (antibiotics >= 2) nh2 += `<p style="font-size:13px;color:var(--orange)">Много курсов антибиотиков — рекомендуется оценка микробиома</p>`;
+
+  // Intolerances
+  const intols = [];
+  if(formData.nutri_intol_lactose) intols.push('лактоза');
+  if(formData.nutri_intol_gluten) intols.push('глютен');
+  if(formData.nutri_intol_fodmap) intols.push('FODMAP');
+  if(formData.nutri_intol_other) intols.push('другие');
+  if (intols.length > 0) nh2 += `<p>Непереносимости: <b>${intols.join(', ')}</b></p>`;
+
+  // Supplements
+  if (sups.length > 0) {
+    nh2 += `<p>БАДы: <b>${sups.join(', ')}</b></p>`;
+    if (supEffect === 'improved') nh2 += `<p style="font-size:13px;color:var(--green)">Отмечаете улучшение</p>`;
+    else if (supEffect === 'no_effect') nh2 += `<p style="font-size:13px;color:var(--orange)">Нет эффекта — пересмотрите дозировки</p>`;
+  } else {
+    nh2 += `<p>БАДы: <b style="color:var(--text-muted)">Не принимаете</b></p>`;
+  }
+
+  // Eating schedule
+  if (ifasting !== 'no') nh2 += `<p>Интервальное голодание: <b>${ifasting}</b></p>`;
+  const skipped = [];
+  if(skipBf) skipped.push('завтрак');
+  if(skipLunch) skipped.push('обед');
+  if(skipDinner) skipped.push('ужин');
+  if (skipped.length > 0) nh2 += `<p>Пропускает: <b>${skipped.join(', ')}</b></p>`;
+  if (nightSnack >= 3) nh2 += `<p style="font-size:13px;color:var(--orange)">Частые ночные перекусы</p>`;
+  if (beforeBed === 0) nh2 += `<p style="font-size:13px;color:var(--orange)">Еда менее чем за 1 ч до сна — может ухудшать качество сна</p>`;
+
+  document.getElementById('res_nutri').innerHTML = nh2 || '<p style="color:var(--text-muted)">Нет данных</p>';
+
+  // Lifestyle — PSQI scoring (7 components, 0-21 scale)
+  const dur = parseInt(formData.psqi_duration)||0;
+  const bedtime = formData.psqi_bedtime||'';
+  const wake = formData.psqi_wake||'';
+
+  // Component 1: subjective sleep quality (0-3)
+  const comp1 = parseInt(formData.psqi_quality||0);
+
+  // Component 2: sleep latency — per original PSQI (Buysse et al., 1989):
+  // uses max of (time-to-fall-asleep score, frequency-of-difficulty score)
+  const latencyMap = {'0':0,'20':1,'45':2,'90':3};
+  let latencyScore = latencyMap[formData.psqi_latency] ?? 0;
+  const c1Score = parseInt(formData.psqi_c1||0);
+  // Original PSQI: c1 scores 0 if <1/week, 1 if 1-2/week, 2 if 3+/week
+  // Map 0-3 scale to 0-2: c1>0 means difficulty exists
+  const c1Mapped = c1Score > 0 ? (c1Score >= 3 ? 2 : 1) : 0;
+  const comp2 = Math.max(latencyScore, c1Mapped);
+
+  // Component 3: sleep duration (0-3)
+  let comp3 = 0;
+  if (dur > 7) comp3 = 0;
+  else if (dur >= 6) comp3 = 1;
+  else if (dur >= 5) comp3 = 2;
+  else comp3 = 3;
+
+  // Component 4: sleep efficiency = self-reported sleep duration / time in bed × 100%
+  // Per official PSQI (Buysse et al., 1989): uses self-reported hours of actual sleep (question 4)
+  let comp4 = 0;
+  if (bedtime && wake && dur > 0) {
+    const [bh, bm] = bedtime.split(':').map(Number);
+    const [wh, wm] = wake.split(':').map(Number);
+    let bedMinutes = (wh * 60 + wm) - (bh * 60 + bm);
+    if (bedMinutes <= 0) bedMinutes += 24 * 60; // crossed midnight
+    if (bedMinutes <= 0) bedMinutes = 480; // fallback: 8h if still invalid
+    const sleepMinutes = dur * 60;
+    const efficiency = (sleepMinutes / bedMinutes) * 100;
+    if (efficiency >= 85) comp4 = 0;
+    else if (efficiency >= 75) comp4 = 1;
+    else if (efficiency >= 65) comp4 = 2;
+    else comp4 = 3;
+  } else if (dur > 0) {
+    // Fallback if bedtime/wake not provided
+    if (dur > 7) comp4 = 0;
+    else if (dur >= 6) comp4 = 1;
+    else if (dur >= 5) comp4 = 2;
+    else comp4 = 3;
+  }
+
+  // Component 5: sleep disturbances — sum of c2 through c9 (NOT c10-c12)
+  let distSum = 0;
+  for (let i = 2; i <= 9; i++) { distSum += parseInt(formData['psqi_c'+i]||0); }
+  let comp5 = 0;
+  if (distSum === 0) comp5 = 0;
+  else if (distSum <= 9) comp5 = 1;
+  else if (distSum <= 18) comp5 = 2;
+  else comp5 = 3;
+
+  // Component 6: sleep medication (c10)
+  const comp6 = parseInt(formData.psqi_c10||0);
+
+  // Component 7: daytime dysfunction (c11 + c12)
+  const c11 = parseInt(formData.psqi_c11||0);
+  const c12 = parseInt(formData.psqi_c12||0);
+  let comp7 = 0;
+  if (c11 === 0 && c12 === 0) comp7 = 0;
+  else if (c11 + c12 <= 2) comp7 = 1;
+  else if (c11 + c12 <= 4) comp7 = 2;
+  else comp7 = 3;
+
+  const psqiTotal = comp1 + comp2 + comp3 + comp4 + comp5 + comp6 + comp7;
+  let met = (8.0*(parseInt(formData.ipa_vd)||0)*(parseInt(formData.ipa_vm)||0))+(4.0*(parseInt(formData.ipa_md)||0)*(parseInt(formData.ipa_mm)||0))+(3.3*(parseInt(formData.ipa_wd)||0)*(parseInt(formData.ipa_wm)||0));
+  let lh = `<p>Качество сна (PSQI): <b>${psqiTotal}</b>/21 ${psqiTotal>5?'<span style="color:var(--red)">(нарушения сна)</span>':'<span style="color:var(--green)">(норма)</span>'}</p>`;
+  lh += `<p>Физическая активность: <b>${met.toFixed(0)}</b> MET-мин/нед ${met>3000?'<span style="color:var(--green)">(высокий)</span>':met>=600?'<span style="color:var(--orange)">(умеренный)</span>':'<span style="color:var(--red)">(низкий)</span>'}</p>`;
+  document.getElementById('res_lifestyle').innerHTML = lh;
+
+  // Risk factors
+  const smokeStatus = formData.risk_smoke||'never';
+  const cigDay = parseInt(formData.risk_cigday)||0;
+  const cigYears = parseInt(formData.risk_cigyears_current || formData.risk_cigyears_former)||0;
+  const packYears = cigDay > 0 && cigYears > 0 ? ((cigDay/20)*cigYears).toFixed(1) : 0;
+  const quitAgo = formData.risk_quit_ago||'';
+  const audStatus = formData.risk_aud_status||'never';
+  const aud1 = parseInt(formData.risk_aud1||0);
+  const aud2 = parseInt(formData.risk_aud2||0);
+  const aud3 = parseInt(formData.risk_aud3||0);
+  const auditC = aud1 + aud2 + aud3;
+  const alcQuit = formData.risk_alc_quit||'';
+  const bpSys = parseInt(formData.risk_bp_sys)||0;
+  const bpDia = parseInt(formData.risk_bp_dia)||0;
+
+  const quitLabels = {'1m':'<1 мес','3m':'1–3 мес','6m':'3–6 мес','1y':'6–12 мес','2y':'1–2 года','5y':'2–5 лет','10y':'5–10 лет','10y+':'>10 лет'};
+
+  let rh = '';
+  // Smoking
+  if (smokeStatus === 'current') {
+    rh += `<p>Курение: <b style="color:var(--red)">Курите сейчас</b> (${cigDay} сиг/день, ${cigYears} лет, ${packYears} пачко-лет)</p>`;
+  } else if (smokeStatus === 'former') {
+    rh += `<p>Курение: <b style="color:var(--orange)">Бросили</b> ${quitAgo ? '('+quitLabels[quitAgo]+' назад' : ''}${cigYears > 0 ? ', стаж '+cigYears+' лет, '+packYears+' пачко-лет' : ''})</p>`;
+  } else {
+    rh += `<p>Курение: <b style="color:var(--green)">Никогда не курили</b></p>`;
+  }
+  // Alcohol
+  if (audStatus === 'current') {
+    const gender = formData.gen_gender||'';
+    const audThreshold = gender === 'female' ? 3 : 4;
+    let audCls, audTxt;
+    if (auditC < audThreshold) { audCls = 'green'; audTxt = 'Низкий риск'; }
+    else if (auditC <= 5) { audCls = 'orange'; audTxt = 'Возможно вредное употребление'; }
+    else { audCls = 'red'; audTxt = 'Вероятно вредное/зависимое употребление'; }
+    rh += `<p>Алкоголь (AUDIT-C): <b>${auditC}</b>/12 <span style="color:var(--${audCls})">(${audTxt}, порог: ≥${audThreshold})</span></p>`;
+  } else if (audStatus === 'former') {
+    rh += `<p>Алкоголь: <b style="color:var(--orange)">Не употребляет</b> ${alcQuit ? '('+quitLabels[alcQuit]+' назад)' : ''}</p>`;
+  } else {
+    rh += `<p>Алкоголь: <b style="color:var(--green)">Никогда не употреблял</b></p>`;
+  }
+  // Blood pressure
+  if (bpSys > 0 && bpDia > 0) {
+    let bpCls = 'green', bpTxt = 'Оптимальное';
+    if (bpSys>=180||bpDia>=110) {bpCls='red';bpTxt='Гипертонический криз';}
+    else if (bpSys>=140||bpDia>=90) {bpCls='red';bpTxt='Гипертензия 1–2 ст.';}
+    else if (bpSys>=130||bpDia>=85) {bpCls='orange';bpTxt='Высокое нормальное';}
+    else if (bpSys>=120||bpDia>=80) {bpCls='green';bpTxt='Нормальное';}
+    rh += `<p>Артериальное давление: <b>${bpSys}/${bpDia}</b> <span style="color:var(--${bpCls})">(${bpTxt})</span></p>`;
+  }
+  document.getElementById('res_risk').innerHTML = rh;
+
+  // Mental
+  let phq=0;for(let i=0;i<9;i++)phq+=parseInt(formData['phq_'+i]||0);
+  let gad=0;for(let i=0;i<7;i++)gad+=parseInt(formData['gad_'+i]||0);
+  let mh = `<p>Депрессия (PHQ-9): <b>${phq}</b>/27 ${phq>=10?'<span style="color:var(--red)">(вероятна)</span>':'<span style="color:var(--green)">(норма)</span>'}</p>`;
+  mh += `<p>Тревожность (GAD-7): <b>${gad}</b>/21 ${gad>=10?'<span style="color:var(--red)">(вероятна)</span>':'<span style="color:var(--green)">(норма)</span>'}</p>`;
+  document.getElementById('res_mental').innerHTML = mh;
+
+  // Lab — weighted symptoms + hidden triggers + medication parsing
+  const panelTests = {
+    iron:{name:'Железодефицит', tests:[['Ферритин','<30 мкг/л'],['Сывороточное железо','10,7–30,4 мкмоль/л'],['ОЖСС','44,8–71,6 мкмоль/л'],['Насыщение трансферрина','≥20%'],['ОАК','Hb, MCV, MCH, RDW']]},
+    mg:{name:'Магний', tests:[['Сывороточный Mg','0,75–0,95 ммоль/л'],['RBC магний','1,35–2,10 ммоль/л']]},
+    vitd:{name:'Витамин D', tests:[['25(OH)D','≥50 нмоль/л (достаточность), ≥75 нмоль/л (оптимально)']]},
+    vitb12:{name:'Витамин B12', tests:[['Витамин B12','>148 пмоль/л'],['ММА','<0,27 мкмоль/л'],['Гомоцистеин','<15 мкмоль/л']]},
+    thyroid:{name:'Щитовидная железа', tests:[['ТТГ','0,4–4,0 мЕд/л'],['Свободный Т4','11,6–21,9 пмоль/л'],['Анти-ТПО','<35 МЕ/мл']]},
+    adrenal:{name:'Надпочечники', tests:[['Утренний кортизол','138–690 нмоль/л'],['АКТГ','2,2–13,2 пмоль/л']]},
+    metabolic:{name:'Метаболический скрининг', tests:[['Глюкоза натощак','3,9–5,5 ммоль/л'],['HbA1c','<5,7%'],['Липидная панель','ЛПНП, ЛПВП, ТГ'],['АЛТ/АСТ','7–56 / 10–40 Ед/л'],['Креатинин + СКФ','>60 мл/мин']]},
+    zinc:{name:'Цинк', tests:[['Сывороточный цинк','10,7–18,4 мкмоль/л']]},
+    selenium:{name:'Селен', tests:[['Сывороточный селен','70–150 мкг/л']]},
+    iodine:{name:'Йод', tests:[['Йод в моче','100–199 мкг/л']]},
+    k2:{name:'Витамин K2', tests:[['Некарбоксилированный остеокальцин','<20%']]},
+    copper:{name:'Медь', tests:[['Медь сывороточная','11–24 мкмоль/л'],['Церулоплазмин','0,2–0,6 г/л']]},
+    potassium:{name:'Калий', tests:[['Калий сывороточный','3,5–5,1 ммоль/л']]},
+    b9:{name:'Фолаты', tests:[['Фолаты сывороточные','>7 нмоль/л'],['Эритроцитарные фолаты','>340 нмоль/л']]}
+  };
+  // Пороги лабораторных панелей — унифицированы (4 балла)
+  // Основано на консенсусе клинических рекомендаций: минимальный совокупный балл
+  // симптомов + анамнеза + лекарств для обоснованной рекомендации скрининга
+  const thresholds = {iron:4,mg:4,vitd:4,vitb12:4,thyroid:4,adrenal:4,metabolic:4,zinc:4,selenium:4,iodine:4,k2:4,copper:4,potassium:4,b9:4};
+
+  // Step 1: Count weighted symptom scores from checkboxes
+  const counts = {};
+  const phqFatigue = parseInt(formData.phq_3||0);
+  LAB_SYMPTOMS.forEach(s => {
+    if (formData['lab_sym_'+s.id]) {
+      // Deduplicate fatigue: if PHQ-9 fatigue > 1, reduce weight by 50% instead of skipping
+      const weight = (s.id === 0 && phqFatigue > 1) ? Math.round((s.weight||1) * 0.5 * 10) / 10 : (s.weight||1);
+      s.panels.forEach(p => { counts[p] = (counts[p]||0) + weight; });
+    }
+  });
+
+  // Step 2: Hidden triggers — auto-add scores from earlier answers
+  const hidden = {};
+  // Age from birth date
+  if (formData.gen_birth) {
+    const birth = new Date(formData.gen_birth);
+    const age = Math.floor((Date.now() - birth.getTime()) / (365.25*24*60*60*1000));
+    if (age < 0 || age > 150) { /* invalid date, skip */ }
+    else {
+      if (age > 45) hidden.metabolic = (hidden.metabolic||0) + 2;
+      if (age > 65) hidden.vitd = (hidden.vitd||0) + 2;
+      if (age > 60) hidden.vitb12 = (hidden.vitb12||0) + 2;
+    }
+  }
+  // Menstrual flow → iron (skip if pregnant or breastfeeding)
+  if (!isPregnant && !isBreastfeeding) {
+    if (formData.gen_mens_flow === 'heavy') hidden.iron = (hidden.iron||0) + 2;
+    if (formData.gen_mens_flow === 'veryheavy') hidden.iron = (hidden.iron||0) + 3;
+  }
+  // Diet type → vitb12, iron, zinc, iodine
+  if (formData.diet_type === 'pescetarian') { hidden.iron = (hidden.iron||0) + 1; hidden.zinc = (hidden.zinc||0) + 1; }
+  if (formData.diet_type === 'vegetarian') { hidden.vitb12 = (hidden.vitb12||0) + 2; hidden.iron = (hidden.iron||0) + 1; }
+  if (formData.diet_type === 'vegan') {
+    let b12Bonus = 3;
+    // Reduce if B12 supplement taken >= 1 month
+    if (formData.nutri_sup_b && formData.nutri_sup_b_dur && formData.nutri_sup_b_dur !== 'lt1m') b12Bonus = 1;
+    hidden.vitb12 = (hidden.vitb12||0) + b12Bonus;
+    hidden.iron = (hidden.iron||0) + 2;
+    hidden.zinc = (hidden.zinc||0) + 1;
+    hidden.iodine = (hidden.iodine||0) + 1;
+  }
+  // Family history
+  if (formData.gen_fh_cvd) hidden.metabolic = (hidden.metabolic||0) + 2;
+  if (formData.gen_fh_diabetes) hidden.metabolic = (hidden.metabolic||0) + 2;
+  if (formData.gen_fh_cancer) hidden.metabolic = (hidden.metabolic||0) + 1;
+  if (formData.gen_fh_thyroid) hidden.thyroid = (hidden.thyroid||0) + 2;
+  if (formData.gen_fh_htn) hidden.metabolic = (hidden.metabolic||0) + 1;
+  if (formData.gen_fh_mental) hidden.vitb12 = (hidden.vitb12||0) + 1;
+  // Bristol scale → mg, zinc, potassium, thyroid
+  if (bristol) {
+    const b = parseInt(bristol);
+    if (b <= 2 || b >= 6) { hidden.mg = (hidden.mg||0) + 1; hidden.potassium = (hidden.potassium||0) + 1; }
+    if (b >= 6) { hidden.zinc = (hidden.zinc||0) + 1; }
+    if (b <= 2) { hidden.thyroid = (hidden.thyroid||0) + 1; }
+  }
+  // Pregnancy → iron, b9, thyroid
+  if (isPregnant) {
+    let b9Bonus = 3, ironBonus = 2;
+    // Reduce trigger if adequate supplements are taken
+    if (formData.nutri_sup_b && formData.nutri_sup_b_dur && formData.nutri_sup_b_dur !== 'lt1m') b9Bonus = 1;
+    if (formData.nutri_sup_iron && formData.nutri_sup_iron_dur && formData.nutri_sup_iron_dur !== 'lt1m') ironBonus = 1;
+    hidden.iron = (hidden.iron||0) + ironBonus;
+    hidden.b9 = (hidden.b9||0) + b9Bonus;
+    hidden.thyroid = (hidden.thyroid||0) + 1;
+  }
+  if (isPlanning) { hidden.b9 = (hidden.b9||0) + 2; }
+  // Waist circumference (from Step 1) → metabolic (skip if pregnant)
+  const _waistNum = parseFloat(formData.gen_waist)||0;
+  if (!isPregnant && _waistNum > 0) {
+    if (formData.gen_gender === 'male' && _waistNum >= 94) hidden.metabolic = (hidden.metabolic||0) + 2;
+    if (formData.gen_gender === 'female' && _waistNum >= 80) hidden.metabolic = (hidden.metabolic||0) + 2;
+  }
+  // Blood pressure (from Step 6) → metabolic
+  const _bpSys = parseInt(formData.risk_bp_sys)||0;
+  const _bpDia = parseInt(formData.risk_bp_dia)||0;
+  if (_bpSys >= 130 || _bpDia >= 85) hidden.metabolic = (hidden.metabolic||0) + 2;
+  // Weight loss from MUST screening → thyroid, adrenal
+  const mustWeight = parseInt(formData.must_weight)||0;
+  if (mustWeight > 0) { hidden.thyroid = (hidden.thyroid||0) + 2; hidden.adrenal = (hidden.adrenal||0) + 1; }
+  // Red flag: unintended weight loss >10% → thyroid, adrenal
+  if (formData.rf_weight === 'yes') { hidden.thyroid = (hidden.thyroid||0) + 3; hidden.adrenal = (hidden.adrenal||0) + 2; }
+  // Diabetes checkbox → mg, metabolic
+  if (formData.gen_dx_diabetes) { hidden.metabolic = (hidden.metabolic||0) + 2; hidden.mg = (hidden.mg||0) + 1; }
+  // AIT → thyroid
+  if (formData.gen_dx_ait) { hidden.thyroid = (hidden.thyroid||0) + 3; }
+  // SPKYA → metabolic
+  if (formData.gen_dx_spkya) { hidden.metabolic = (hidden.metabolic||0) + 2; }
+  if (formData.gen_dx_gdm) { hidden.metabolic = (hidden.metabolic||0) + 2; }
+  // PSQI > 5 (sleep disorders) → thyroid, vitd
+  if (psqiTotal > 5) { hidden.thyroid = (hidden.thyroid||0) + 1; hidden.vitd = (hidden.vitd||0) + 1; }
+  // Snoring (partner-reported) → metabolic (sleep apnea risk)
+  if (formData.psqi_partner === 'yes' && formData.psqi_snore && parseInt(formData.psqi_snore) >= 2) { hidden.metabolic = (hidden.metabolic||0) + 1; }
+  // PHQ-9 ≥ 10 → vitb12, vitd
+  if (phq >= 10) { hidden.vitb12 = (hidden.vitb12||0) + 1; hidden.vitd = (hidden.vitd||0) + 1; }
+  // PHQ-9 fatigue (item 4, index 3) > 1 → auto-add fatigue symptom for iron/thyroid panels
+  if (phqFatigue > 1) { hidden.iron = (hidden.iron||0) + 1; hidden.thyroid = (hidden.thyroid||0) + 1; }
+  // GAD-7 ≥ 10 → mg
+  if (gad >= 10) { hidden.mg = (hidden.mg||0) + 1; }
+  // Night snacking ≥ 3 → metabolic
+  if (nightSnack >= 3) { hidden.metabolic = (hidden.metabolic||0) + 1; }
+  // High sugar → metabolic (insulin resistance risk)
+  if (formData.diet_sugar === 'high') { hidden.metabolic = (hidden.metabolic||0) + 2; }
+  // Antibiotics ≥ 2 → zinc, vitb12
+  if (antibiotics >= 2) { hidden.zinc = (hidden.zinc||0) + 2; hidden.vitb12 = (hidden.vitb12||0) + 1; }
+  // Physical activity < 600 MET → vitd
+  if (met < 600) { hidden.vitd = (hidden.vitd||0) + 1; }
+  // Smoking pack-years > 10 → vitd, copper
+  const _cigYears = parseInt(formData.risk_cigyears_current || formData.risk_cigyears_former)||0;
+  const _cigDay = parseInt(formData.risk_cigday)||0;
+  const _packYears = _cigDay > 0 && _cigYears > 0 ? (_cigDay/20)*_cigYears : 0;
+  if (_packYears > 10) { hidden.vitd = (hidden.vitd||0) + 2; hidden.copper = (hidden.copper||0) + 1; }
+
+  // Step 3: Medication checkboxes → panels
+  if (formData.gen_med_diuretic) { hidden.potassium = (hidden.potassium||0) + 2; hidden.mg = (hidden.mg||0) + 1; }
+  if (formData.gen_med_ipp) { hidden.mg = (hidden.mg||0) + 1; hidden.vitb12 = (hidden.vitb12||0) + 1; }
+  if (formData.gen_med_metformin) { hidden.vitb12 = (hidden.vitb12||0) + 2; }
+  if (formData.gen_med_nsaid) { hidden.iron = (hidden.iron||0) + 2; }
+  if (formData.gen_med_lithium) { hidden.thyroid = (hidden.thyroid||0) + 3; }
+  if (formData.gen_med_anticonv) { hidden.vitd = (hidden.vitd||0) + 2; }
+  if (formData.gen_med_oc) { hidden.b9 = (hidden.b9||0) + 2; hidden.mg = (hidden.mg||0) + 1; }
+  if (formData.gen_med_statin) { hidden.metabolic = (hidden.metabolic||0) + 1; }
+
+  // Merge hidden triggers into counts
+  for (const p in hidden) { counts[p] = (counts[p]||0) + hidden[p]; }
+
+  // Build justification reasons for each panel
+  const reasons = {};
+  const symptomTexts = {};
+  LAB_SYMPTOMS.forEach(s => {
+    if (formData['lab_sym_'+s.id]) {
+      s.panels.forEach(p => {
+        if (!symptomTexts[p]) symptomTexts[p] = [];
+        symptomTexts[p].push(s.text);
+      });
+    }
+  });
+  // Helper to add a reason
+  function addReason(panel, text) {
+    if (!reasons[panel]) reasons[panel] = [];
+    reasons[panel].push(text);
+  }
+  // Symptom-based reasons
+  for (const p in symptomTexts) {
+    addReason(p, 'симптомы: ' + symptomTexts[p].slice(0, 3).join(', ') + (symptomTexts[p].length > 3 ? ' и др.' : ''));
+  }
+  // Hidden trigger reasons
+  if (!isPregnant && !isBreastfeeding && (formData.gen_mens_flow === 'heavy' || formData.gen_mens_flow === 'veryheavy')) addReason('iron', 'обильные менструации');
+  if (formData.diet_type === 'pescetarian') addReason('iron', 'пескетарианская диета (без красного мяса)');
+  if (formData.diet_type === 'vegetarian' || formData.diet_type === 'vegan') addReason('vitb12', formData.diet_type === 'vegan' ? 'веганская диета' : 'вегетарианская диета');
+  if (formData.diet_type === 'vegan') { addReason('iron', 'веганская диета'); addReason('zinc', 'веганская диета'); addReason('iodine', 'веганская диета'); }
+  if (formData.gen_fh_thyroid) addReason('thyroid', 'семейный анамнез заболеваний щитовидной железы');
+  if (formData.gen_fh_diabetes || formData.gen_fh_cvd || formData.gen_fh_htn) addReason('metabolic', 'семейный анамнез (диабет/ССЗ/гипертензия)');
+  if (formData.gen_dx_diabetes) addReason('metabolic', 'диагноз диабет');
+  if (formData.gen_dx_ait) addReason('thyroid', 'диагноз АИТ');
+  if (formData.gen_dx_spkya) addReason('metabolic', 'диагноз СПКЯ');
+  if (formData.gen_dx_gdm) addReason('metabolic', 'гестационный диабет в анамнезе');
+  if (isPregnant) { addReason('iron', 'беременность'); addReason('b9', 'беременность'); addReason('thyroid', 'беременность'); }
+  if (isPlanning) addReason('b9', 'планирование беременности');
+  if (formData.gen_med_diuretic) { addReason('potassium', 'приём диуретиков'); addReason('mg', 'приём диуретиков'); }
+  if (formData.gen_med_ipp) { addReason('mg', 'приём ИПП'); addReason('vitb12', 'приём ИПП'); }
+  if (formData.gen_med_metformin) addReason('vitb12', 'приём метформина');
+  if (formData.gen_med_nsaid) addReason('iron', 'приём НПВС');
+  if (formData.gen_med_lithium) addReason('thyroid', 'приём лития');
+  if (formData.gen_med_anticonv) addReason('vitd', 'приём противосудорожных');
+  if (formData.gen_med_oc) { addReason('b9', 'приём ОК'); addReason('mg', 'приём ОК'); }
+  if (psqiTotal > 5) { addReason('thyroid', 'нарушения сна (PSQI > 5)'); addReason('vitd', 'нарушения сна (PSQI > 5)'); }
+  if (phq >= 10) { addReason('vitb12', 'депрессия (PHQ-9 ≥ 10)'); addReason('vitd', 'депрессия (PHQ-9 ≥ 10)'); }
+  if (phqFatigue > 1) addReason('iron', 'усталость по PHQ-9');
+  if (gad >= 10) addReason('mg', 'тревожность (GAD-7 ≥ 10)');
+  if (antibiotics >= 2) { addReason('zinc', 'множественные курсы антибиотиков'); addReason('vitb12', 'множественные курсы антибиотиков'); }
+  if (met < 600) addReason('vitd', 'низкая физическая активность');
+  if (_packYears > 10) { addReason('vitd', 'стаж курения > 10 пачко-лет'); addReason('copper', 'стаж курения > 10 пачко-лет'); }
+  if (bristol) { const b = parseInt(bristol); if (b <= 2 || b >= 6) { addReason('mg', 'нарушения стула (Бристоль)'); addReason('potassium', 'нарушения стула (Бристоль)'); } }
+  if (mustWeight > 0) { addReason('thyroid', 'потеря веса по MUST'); addReason('adrenal', 'потеря веса по MUST'); }
+  if (formData.rf_weight === 'yes') { addReason('thyroid', 'непреднамеренная потеря веса >10%'); addReason('adrenal', 'непреднамеренная потеря веса >10%'); }
+  if (!isPregnant && _waistNum > 0 && ((formData.gen_gender === 'male' && _waistNum >= 94) || (formData.gen_gender === 'female' && _waistNum >= 80))) addReason('metabolic', 'повышенная окружность талии');
+  if (_bpSys >= 130 || _bpDia >= 85) addReason('metabolic', 'повышенное артериальное давление');
+  if (nightSnack >= 3) addReason('metabolic', 'частые ночные перекусы');
+  if (formData.diet_sugar === 'high') addReason('metabolic', 'высокое потребление сахара');
+  if (formData.gen_fh_mental) addReason('vitb12', 'семейный анамнез (депрессия)');
+  if (formData.gen_fh_cancer) addReason('metabolic', 'семейный анамнез (онкология)');
+  if (formData.gen_med_statin) addReason('metabolic', 'приём статинов');
+
+  // Render lab results
+  let labh = '<p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Баллы отражают совокупность симптомов, анамнеза, диеты и лекарств. Порог рекомендации — от 4 баллов. Это скрининговый инструмент, а не лабораторный анализ.</p>';
+  for (const p in panelTests) {
+    const score = counts[p]||0;
+    if (score >= (thresholds[p]||4)) {
+      const panelReasons = reasons[p] || [];
+      const whyHtml = panelReasons.length > 0
+        ? `<p style="font-size:12px;color:var(--blue-text);margin-top:4px;">Почему: ${panelReasons.join('; ')}</p>`
+        : '';
+      const scoreLevel = score >= 8 ? 'высокий' : score >= 5 ? 'умеренный' : 'низкий';
+      labh += `<div style="margin-bottom:12px;padding:12px;background:#f8fafc;border-radius:8px;border-left:3px solid var(--orange);">
+        <p style="font-weight:600;margin-bottom:4px;">⚠️ ${panelTests[p].name} (${score} баллов, ${scoreLevel} уровень)</p>
+        <p style="font-size:13px;color:var(--text-secondary);">Рекомендуется: ${panelTests[p].tests.map(t=>t[0]).join(', ')}</p>
+        ${whyHtml}</div>`;
+    }
+  }
+  document.getElementById('res_lab').innerHTML = labh;
+
+  // Recommendations
+  const stepNames = {0:'Общие данные',1:'Нутритивный скрининг',2:'Пищевые привычки',3:'Нутрициологический статус',4:'Качество сна',5:'Физическая активность',6:'Факторы риска',7:'Психическое здоровье',8:'Направление на анализы'};
+  const editLink = (step, text) => `<button onclick="goToStep(${step})" style="font-size:11px;color:var(--blue);margin-left:6px;background:none;border:none;cursor:pointer;text-decoration:underline;padding:0;font-family:inherit" aria-label="Изменить ответ в разделе: ${stepNames[step]||'шаг '+step}">[изменить]</button>`;
+  let recs = '<ul style="padding-left:20px;line-height:2">';
+  if(nrs>=3||must>=2) recs += '<li>Рекомендована консультация диетолога (нутритивный риск)'+editLink(1)+'</li>';
+  if(fvPortions > 0 && fvPortions < 5) recs += '<li>Увеличьте потребление фруктов и овощей до ≥5 порций/день (≥400 г, рекомендация ВОЗ)'+editLink(2)+'</li>';
+  if(saltLevel === 'high') recs += '<li>Высокое потребление соли: риск задержки жидкости и давления. Старайтесь не досаливать еду в тарелке'+editLink(2)+'</li>';
+  if(sugarLevel === 'high') recs += '<li>Высокое потребление сахара: риск инсулинорезистентности. Рекомендуется ограничить добавленный сахар'+editLink(2)+'</li>';
+  if(water > 0 && water < 6) recs += '<li>Увеличьте потребление воды до 6–8 стаканов/день'+editLink(2)+'</li>';
+  if(meals > 0 && meals < 3) recs += '<li>Рекомендуется регулярное питание без длительных пропусков'+editLink(2)+'</li>';
+  if(phq>=10) recs += '<li>Рекомендована консультация психотерапевта (депрессия)'+editLink(7)+'</li>';
+  if(gad>=10) recs += '<li>Рекомендована консультация психотерапевта (тревожность)'+editLink(7)+'</li>';
+  if(psqiTotal>5) recs += '<li>Рекомендована консультация сомнолога (нарушения сна по PSQI)'+editLink(4)+'</li>';
+  if(met<600) recs += '<li>Рекомендовано увеличение физической активности'+editLink(5)+'</li>';
+  if(smokeStatus==='current') recs += '<li>Рекомендована помощь в отказе от курения (пачко-лет: '+packYears+')'+editLink(6)+'</li>';
+  if(auditC>=4) recs += '<li>Рекомендована консультация по снижению потребления алкоголя (AUDIT-C: '+auditC+')'+editLink(6)+'</li>';
+  if(bpSys>=140||bpDia>=90) recs += '<li>Рекомендована консультация кардиолога (АД: '+bpSys+'/'+bpDia+')'+editLink(6)+'</li>';
+  else if(bpSys>=130||bpDia>=85) recs += '<li>Рекомендуется контроль артериального давления (высокое нормальное)'+editLink(6)+'</li>';
+  // Nutri-specific recommendations
+  if(totalProteinPortions > 0 && totalProteinPortions < 4) recs += '<li>Увеличьте потребление белка — рекомендуется 4+ порции белковых продуктов/день'+editLink(3)+'</li>';
+  if(totalProteinPortions === 0) recs += '<li>Критически низкое потребление белка — рекомендуется увеличить белковые продукты'+editLink(3)+'</li>';
+  if(estimatedFiberG > 0 && estimatedFiberG < 25) recs += '<li>Увеличьте потребление клетчатки до ≥25 г/день (рекомендация ВОЗ)'+editLink(3)+'</li>';
+  if(estimatedFiberG === 0) recs += '<li>Критически низкое потребление клетчатки — рекомендуется увеличить овощи, фрукты, цельные злаки'+editLink(3)+'</li>';
+  if(fish > 0 && fish < 0.5) recs += '<li>Увеличьте потребление рыбы до ≥2 раз/нед для адекватного уровня омега-3'+editLink(3)+'</li>';
+  if(fish === 0) recs += '<li>Не едите рыбу — рекомендуется рассмотреть источники омега-3 (рыбий жир, льняное масло)'+editLink(3)+'</li>';
+  if(nuts > 0 && nuts < 1) recs += '<li>Увеличьте потребление орехов и семян — рекомендуется ≥1 порция/день'+editLink(3)+'</li>';
+  if(fats === 'processed') recs += '<li>Замените трансжиры на полезные масла (оливковое, льняное)'+editLink(3)+'</li>';
+  if(processed >= 4) recs += '<li>Снизьте потребление переработанных продуктов — высокий риск дефицитов'+editLink(3)+'</li>';
+  if(giScore > 5) recs += '<li>Рекомендована консультация гастроэнтеролога (выраженные нарушения ЖКТ)'+editLink(3)+'</li>';
+  if(antibiotics >= 2) recs += '<li>После множественных курсов антибиотиков рекомендуется оценка микробиома'+editLink(3)+'</li>';
+  if(nightSnack >= 3) recs += '<li>Рекомендуется нормализовать режим питания — частые ночные перекусы'+editLink(3)+'</li>';
+  if(beforeBed === 0) recs += '<li>Рекомендуется последний приём пищи за 2–3 часа до сна'+editLink(3)+'</li>';
+  if(sups.length === 0 && (totalProteinPortions < 4 || estimatedFiberG < 25)) recs += '<li>Рекомендуется нутрициологическая поддержка — низкое качество рациона без компенсации БАДами'+editLink(3)+'</li>';
+  // Pregnancy-specific
+  if (isPregnant) recs += '<li>При беременности обязателен приём фолатов (400–800 мкг/день) и контроль железа'+editLink(0)+'</li>';
+  if (isPregnant && sups.length > 0) recs += '<li>Проверьте безопасность всех принимаемых БАДов с акушером-гинекологом'+editLink(3)+'</li>';
+  if (isBreastfeeding) recs += '<li>При ГВ повышена потребность в калориях (+450–500 ккал/день), йоде и витамине D'+editLink(0)+'</li>';
+  if (isPlanning) recs += '<li>При планировании беременности начните приём фолатов (400 мкг/день) за 3 месяца до зачатия'+editLink(0)+'</li>';
+  recs += '<li>При наличии симптомов — сдать анализы из раздела "Направление на анализы"</li>';
+  recs += '<li>Все лабораторные тесты интерпретировать с врачом</li>';
+  recs += '</ul>';
+  document.getElementById('res_recs').innerHTML = recs;
+
+  // Cross-checks — detect contradictions
+  let crossHtml = '';
+  // Sarcopenic obesity
+  const waistNum = parseFloat(formData.gen_waist)||0;
+  if (!isPregnant && bmi !== '—' && parseFloat(bmi) < 25 && waistNum > 0) {
+    const waistHigh = (formData.gen_gender === 'male' && waistNum >= 94) || (formData.gen_gender === 'female' && waistNum >= 80);
+    if (waistHigh) crossHtml += `<div class="cross-check-warn"><strong>Возможно саркопеническое ожирение:</strong> ИМТ в норме (${bmi}), но окружность талии повышена (${waistNum} см). Рекомендуется консультация эндокринолога.</div>`;
+  }
+  // Fish + omega deficiency symptoms
+  if (fish >= 0.5 && (counts.iron||0) > 0) {
+    crossHtml += `<div class="cross-check-warn"><strong>Потребление рыбы достаточное, но есть симптомы дефицита:</strong> возможна проблема с усвоением нутриентов. Обсудите с врачом.</div>`;
+  }
+  // Pregnancy + supplements
+  if (isPregnant && sups.length > 0) {
+    crossHtml += `<div class="cross-check-warn"><strong>Беременность + приём БАДов:</strong> обязательно проверьте безопасность дозировок с акушером-гинекологом.</div>`;
+  }
+  // Mega-dose warnings
+  const dDose = parseInt(formData.nutri_sup_d_dose)||0;
+  const dUnit = formData.nutri_sup_d_unit||'ME';
+  const dDoseIU = dUnit === 'mkg' ? dDose * 40 : dDose; // 1 мкг = 40 МЕ
+  if (dDoseIU > 4000) crossHtml += `<div class="mega-dose-warn">⚠️ Витамин D: дозировка ${dDose} ${dUnit} (${dDoseIU} МЕ) превышает безопасный верхний предел (4 000 МЕ/день, NIH UL). Проконсультируйтесь с врачом.</div>`;
+  const ironDose = parseInt(formData.nutri_sup_iron_dose)||0;
+  if (ironDose > 45 && (counts.iron||0) < 3) crossHtml += `<div class="mega-dose-warn">⚠️ Железо: дозировка ${ironDose} мг без выраженных симптомов дефицита. Избыток железа токсичен (NIH UL = 45 мг) — проверьте ферритин перед продолжением приёма.</div>`;
+  const zincDose = parseInt(formData.nutri_sup_zinc_dose)||0;
+  if (zincDose > 40) crossHtml += `<div class="mega-dose-warn">⚠️ Цинк: дозировка ${zincDose} мг превышает верхний допустимый предел (40 мг/день). Длительный приём может вызывать дефицит меди.</div>`;
+  // Extended mega-dose checks for other supplements (parsed from details textarea)
+  const supDetails = formData.nutri_sup_details||'';
+  const supDetailsLower = supDetails.toLowerCase();
+  // Selenium >400 мкг/день — токсичен
+  const seMatch = supDetailsLower.match(/селен(?:а|у|ом)?\s*(\d+)\s*(мкг|mcg|µg)/);
+  if (seMatch && parseInt(seMatch[1]) > 400) crossHtml += `<div class="mega-dose-warn">⚠️ Селен: дозировка ${seMatch[1]} мкг/день превышает UL (400 мкг/день). Токсичен при длительном приёме.</div>`;
+  // Витамин А >3000 мкг/день — тератогенен
+  const vaMatch = supDetailsLower.match(/витамин\s*[аa]\s*(\d+)\s*(мкг|mcg|µg)/);
+  if (vaMatch && parseInt(vaMatch[1]) > 3000) crossHtml += `<div class="mega-dose-warn">⚠️ Витамин А: дозировка ${vaMatch[1]} мкг/день превышает UL (3000 мкг/день). Тератогенен при высоких дозах.</div>`;
+  // Йод >1100 мкг/день — риск дисфункции щитовидки
+  const iodMatch = supDetailsLower.match(/йод(?:а|у|ом)?\s*(\d+)\s*(мкг|mcg|µg)/);
+  if (iodMatch && parseInt(iodMatch[1]) > 1100) crossHtml += `<div class="mega-dose-warn">⚠️ Йод: дозировка ${iodMatch[1]} мкг/день превышает UL (1100 мкг/день). Риск дисфункции щитовидной железы.</div>`;
+
+  if (crossHtml) {
+    document.getElementById('res_nutri').innerHTML += `<div style="margin-top:16px"><h4 style="font-size:15px;font-weight:600;margin-bottom:8px;">Дополнительные наблюдения</h4>${crossHtml}</div>`;
+  }
+}
+
+// ===== EXPORT / RESET =====
+function exportText() {
+  collectCurrentStepData();
+  let txt = 'РЕЗУЛЬТАТЫ HEALTH ASSESSMENT\n' + '='.repeat(40) + '\n\n';
+  // General
+  if (formData.gen_fio) txt += `ФИО: ${formData.gen_fio}\n`;
+  if (formData.gen_birth) txt += `Дата рождения: ${formData.gen_birth}\n`;
+  const genderNames = {male:'Мужской',female:'Женский'};
+  if (formData.gen_gender) txt += `Пол: ${genderNames[formData.gen_gender]||formData.gen_gender}\n`;
+  const h = parseFloat(formData.gen_height)||0, w = parseFloat(formData.gen_weight)||0;
+  if (h && w) { const bmi = (w/((h/100)*(h/100))).toFixed(1); txt += `Рост: ${h} см, Вес: ${w} кг, ИМТ: ${bmi}\n`; }
+  if (formData.gen_waist) txt += `Талия: ${formData.gen_waist} см\n`;
+  if (formData.gen_diseases) txt += `Заболевания: ${formData.gen_diseases}\n`;
+  if (formData.gen_allergies) txt += `Аллергии: ${formData.gen_allergies}\n`;
+  txt += '\n--- ПИТАНИЕ ---\n';
+  const fvNames = {low:'Мало',medium:'Умеренно',high:'Хорошо'};
+  if (formData.diet_fv) txt += `Фрукты/овощи: ${fvNames[formData.diet_fv]||formData.diet_fv}\n`;
+  const saltNames = {low:'Низкое',medium:'Умеренное',high:'Высокое'};
+  if (formData.diet_salt) txt += `Соль: ${saltNames[formData.diet_salt]||formData.diet_salt}\n`;
+  const sugarNames = {low:'Низкое',medium:'Умеренное',high:'Высокое'};
+  if (formData.diet_sugar) txt += `Сахар: ${sugarNames[formData.diet_sugar]||formData.diet_sugar}\n`;
+  const water = parseInt(formData.diet_water)||0;
+  if (water) txt += `Вода: ${water} стаканов/день\n`;
+  txt += '\n--- СОН (PSQI) ---\n';
+  const dur = parseInt(formData.psqi_duration)||0;
+  if (dur) txt += `Сон: ${dur} часов/ночь\n`;
+  txt += '\n--- ФАКТОРЫ РИСКА ---\n';
+  if (formData.risk_smoke === 'current') txt += `Курение: да, ${formData.risk_cigday||'?'} сиг/день\n`;
+  if (formData.risk_bp_sys) txt += `АД: ${formData.risk_bp_sys}/${formData.risk_bp_dia}\n`;
+  txt += '\n--- ПСИХИЧЕСКОЕ ЗДОРОВЬЕ ---\n';
+  let phq=0; for(let i=0;i<9;i++) phq+=parseInt(formData['phq_'+i]||0);
+  let gad=0; for(let i=0;i<7;i++) gad+=parseInt(formData['gad_'+i]||0);
+  txt += `PHQ-9: ${phq}/27 ${phq>=10?'(вероятна депрессия)':''}\n`;
+  txt += `GAD-7: ${gad}/21 ${gad>=10?'(вероятна тревожность)':''}\n`;
+  txt += '\n--- РЕКОМЕНДАЦИИ ---\n';
+  txt += 'См. полный отчёт в приложении.\n';
+  const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'ebha-results.txt'; a.click();
+  URL.revokeObjectURL(url);
+}
+function exportJSON() {
+  collectCurrentStepData();
+  const blob = new Blob([JSON.stringify(formData, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'ebha-results.json'; a.click();
+  URL.revokeObjectURL(url);
+}
+function resetAll() {
+  if(confirm('Все данные будут удалены. Продолжить?')) {
+    formData = {}; currentStep = 0;
+    localStorage.removeItem('ebha');
+    renderProgressDots(); renderStep(0);
+  }
+}
+
+// ===== START =====
+init();
+</script>
+</body>
+</html>
